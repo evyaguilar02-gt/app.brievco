@@ -2345,15 +2345,19 @@ init();
       const agencyList=list.filter(c=>!isPersonal(c)),personalList=list.filter(isPersonal);
       const amountAgency=sum(agencyList,c=>c.monto), amountPersonal=sum(personalList,cash);
       const active=list.filter(c=>c.ciclo==='Activa'&&!isPipelineStatus(c)).length,renewed=list.filter(c=>c.ciclo==='Renovada'&&!isPipelineStatus(c)).length,finalized=list.filter(c=>c.ciclo==='Finalizada').length;
-      const paidAgency=sum(agencyList,collectedCommission);
-      const paidPersonal=sum(personalList,collectedIncome);
-      const paid=roundMoney(paidAgency+paidPersonal),pending=roundMoney(inc-paid);
+      const commissionPaidAgency=sum(agencyList,collectedCommission);
+      const commissionPaidPersonal=sum(personalList,collectedIncome);
+      const commissionPaid=roundMoney(commissionPaidAgency+commissionPaidPersonal),commissionPending=roundMoney(inc-commissionPaid);
+      const cashPaidAgency=sum(agencyList,collectedCampaignAmount);
+      const cashPaidPersonal=sum(personalList,collectedCampaignAmount);
+      const cashPaid=roundMoney(cashPaidAgency+cashPaidPersonal);
+      const cashTotal=roundMoney(amountAgency+amountPersonal),cashPending=roundMoney(cashTotal-cashPaid);
       const creatorPaid=sum(agencyList,creatorPaidAmount),creatorPending=sum(agencyList,creatorPendingAmount);
       kp.innerHTML=
-        card('lilac',icons.amount,'Comisión Briev',money(inc),`Cobrado ${money(paid)}<br>Por cobrar ${money(pending)}<br>Agencia ${money(b.agency)} · Personal ${money(b.personal)} · Canjes no incluidos`)+
-        card('hero',icons.income,'Ingresos totales',money(roundMoney(amountAgency+amountPersonal)),`Agencia ${money(amountAgency)} · Personal ${money(amountPersonal)}<br>Canjes no incluidos ${money(b.barter)}`)+
+        card('lilac',icons.amount,'Comisión Briev',money(inc),`Cobrado ${money(commissionPaid)}<br>Por cobrar ${money(commissionPending)}<br>Agencia ${money(b.agency)} · Personal ${money(b.personal)} · Canjes no incluidos`)+
+        card('hero',icons.income,'Ingresos totales',money(cashTotal),`Agencia ${money(amountAgency)} · Personal ${money(amountPersonal)}<br>Canjes no incluidos ${money(b.barter)}`)+
         card('sky',icons.active,'Campañas activas',active+renewed,`Activas ${active}<br>Renovadas ${renewed}<br>Finalizadas ${finalized}`)+
-        card('cyan',icons.collection,'Cobrado',money(paid),`Agencia ${money(paidAgency)} · Personal ${money(paidPersonal)}<br>Por cobrar ${money(pending)}`)+
+        card('cyan',icons.collection,'Cobrado',money(cashPaid),`Agencia ${money(cashPaidAgency)} · Personal ${money(cashPaidPersonal)}<br>Por cobrar ${money(cashPending)}`)+
         card('soft',icons.creators,'Por pagar a creadores',money(creatorPending),`Pagado ${money(creatorPaid)}<br>Por pagar ${money(creatorPending)}<br>Solo campañas de Agencia`);
     }
     drawCharts();
@@ -2428,9 +2432,11 @@ init();
     ring('dash-industry',industryRows(list));
     if(creator) ring('dash-collab',collabRows(list));
 
-    const agencyCollection=brievContext==='agency';
-    const totalIncome=agencyCollection?sum(list,c=>Number(c?.monto||0)):sum(list,income);
-    const paid=agencyCollection?sum(list,collectedCampaignAmount):sum(list,collectedIncome);
+    const agencyCollection=brievContext==='agency',generalCollection=brievContext==='general';
+    const totalIncome=agencyCollection?sum(list,c=>Number(c?.monto||0)):
+      generalCollection?sum(list,c=>isPersonal(c)?cash(c):Number(c?.monto||0)):
+      sum(list,income);
+    const paid=agencyCollection||generalCollection?sum(list,collectedCampaignAmount):sum(list,collectedIncome);
     const pending=roundMoney(totalIncome-paid);
     ring('collection',[
       {label:'Cobrado',icon:'✅',value:paid,color:'#5ec4e6'},
@@ -2797,6 +2803,37 @@ init();
   };
   const v3LastPublication = c => v3Date(c?.extras?.fecha_publicacion_ultimo_contenido)||v3LastDeliveryPublication(c);
   const v3FinanceMeta = c => c?.extras?.seguimiento_finanzas_v1&&typeof c.extras.seguimiento_finanzas_v1==='object'?c.extras.seguimiento_finanzas_v1:{};
+  // Local copies for the V3 detail module. These intentionally mirror the dashboard logic
+  // so opening a campaign does not depend on private helpers from another script/IIFE.
+  const v3PaidShare = c => {
+    const fm=v3FinanceMeta(c),rows=fm.formaCobro==='fraccionado'&&Array.isArray(fm.cuotas)?fm.cuotas:[];
+    if(rows.length){
+      const paidPct=rows.filter(row=>row?.estado==='Pagado').reduce((sum,row)=>sum+(Number(row?.porcentaje)||0),0);
+      return Math.max(0,Math.min(1,paidPct/100));
+    }
+    return c?.cobro==='Pagado'?1:0;
+  };
+  const v3CreatorPaidShare = c => {
+    const fm=v3FinanceMeta(c),rows=Array.isArray(fm.pagosCreadorCuotas)?fm.pagosCreadorCuotas:[];
+    if(rows.length){
+      const paidPct=rows.filter(row=>row?.estado==='Pagado').reduce((sum,row)=>sum+(Number(row?.porcentaje)||0),0);
+      return Math.max(0,Math.min(1,paidPct/100));
+    }
+    return c?.pagcr==='si'?1:0;
+  };
+  const v3CollectionProgressLabel = c => {
+    const share=v3PaidShare(c),fm=v3FinanceMeta(c),rows=fm.formaCobro==='fraccionado'&&Array.isArray(fm.cuotas)?fm.cuotas:[];
+    if(share>=.999999)return '✅ Cobrado';
+    if(share>0)return `✅ Cobrado ${fmtPct(share*100)}%`;
+    if(rows.some(row=>row?.estado==='Facturado')||c?.cobro==='Facturado')return '🧾 Facturado';
+    return '⏳ Pendiente de cobro';
+  };
+  const v3CreatorProgressLabel = c => {
+    const share=v3CreatorPaidShare(c);
+    if(share>=.999999)return '✅ Pagado';
+    if(share>0)return `✅ Pagado ${fmtPct(share*100)}%`;
+    return '⏳ Pendiente';
+  };
   const v3ExpectedCollection = c => v3Date(c?.extras?.fecha_estimada_cobro)||v3Date(v3FinanceMeta(c).fechaEstimadaCobro);
   const v3SavedCreatorPaymentRows = c => {
     const rows=v3FinanceMeta(c).pagosCreadorCuotas;
@@ -3370,7 +3407,7 @@ init();
     const personal=v3Personal(c),m=v3PersonalMeta(c),last=v3LastPublication(c);
     const yn=v=>Number(v)>0?`✅ ${Number(v)} días`:'—';
     const status=`<span class="pill">${em(ESTADOS,c.estado)} ${v3Esc(v3StatusText(c.estado))}</span>`;
-    const collection=personal&&m.tipo==='Canje'?'No aplica':`<span class="pill ${paidShare(c)>0?'pagado':'pend'}">${v3Esc(collectionProgressLabel(c))}</span>`;
+    const collection=personal&&m.tipo==='Canje'?'No aplica':`<span class="pill ${v3PaidShare(c)>0?'pagado':'pend'}">${v3Esc(v3CollectionProgressLabel(c))}</span>`;
     if(personal){
       return `<div class="det-com approved-det-com"><span>Valor total de colaboración</span><span class="v">${money(roundMoney(v3Cash(c)+v3Barter(c)))}</span></div>
         <div class="det-row"><span class="k">Creadora</span><span class="v">👤 ${v3Esc(V3_SELF_NAME)}</span></div>
@@ -3400,7 +3437,7 @@ init();
       <div class="det-row"><span class="k">Ciclo</span><span class="v">${window.brievIsPipeline?.(c)?'○ Oportunidad':`${em(CICLOS,c.ciclo||'Activa')} ${v3Esc(c.ciclo||'Activa')}`}</span></div>
       <div class="det-row"><span class="k">Status</span><span class="v">${status}</span></div>
       <div class="det-row"><span class="k">Estado de cobro</span><span class="v">${collection}</span></div>
-      <div class="det-row"><span class="k">Pago al creador</span><span class="v">${v3Esc(creatorProgressLabel(c))}</span></div>
+      <div class="det-row"><span class="k">Pago al creador</span><span class="v">${v3Esc(v3CreatorProgressLabel(c))}</span></div>
       <div class="det-row"><span class="k">Brief</span><span class="v">${c.brief==='si'?'✅ Recibido':'❌ No recibido'}</span></div>
       ${v3AttachmentRows(c,i)}`;
   }
@@ -3436,7 +3473,7 @@ init();
   }
   function v3FinanceTab(c){
     const personal=v3Personal(c),m=v3PersonalMeta(c),fm=v3FinanceMeta(c),expected=v3ExpectedCollection(c),creatorPay=v3CreatorPaymentDate(c),fractional=fm.formaCobro==='fraccionado'&&Array.isArray(fm.cuotas)&&fm.cuotas.length>0,plan=v3PlanDetail(c),creatorPlan=v3CreatorPlanDetail(c);
-    const creatorPaymentState=creatorProgressLabel(c);
+    const creatorPaymentState=v3CreatorProgressLabel(c);
     if(personal){
       const total=roundMoney(v3Cash(c)+v3Barter(c));
       return `<div class="detail-finance-hero"><small>Valor total de colaboración</small><strong>${money(total)}</strong></div><div class="detail-summary-grid">
@@ -3445,7 +3482,7 @@ init();
         <div class="detail-mini"><div class="k">Forma de cobro</div><div class="v">${fractional?`${fm.cuotas.length} cuotas`:'Pago único'}</div></div>
         <div class="detail-mini"><div class="k">Plazo inicia desde</div><div class="v">${v3Cash(c)>0?v3FinanceTriggerLabel(c):'No aplica'}</div></div>
         <div class="detail-mini"><div class="k">${fractional?'Próximo cobro':'Cobro estimado'}</div><div class="v">${v3Cash(c)>0?fecha(expected):'No aplica'}</div></div>
-        <div class="detail-mini"><div class="k">Estado de cobro</div><div class="v">${v3Cash(c)>0?v3Esc(collectionProgressLabel(c)):'No aplica'}</div></div>
+        <div class="detail-mini"><div class="k">Estado de cobro</div><div class="v">${v3Cash(c)>0?v3Esc(v3CollectionProgressLabel(c)):'No aplica'}</div></div>
         ${m.tipo!=='Pagada'?`<div class="detail-mini full"><div class="k">Canje</div><div class="v">${v3Esc(m.canjeDescripcion||'—')} · ${m.canjeRecibido==='si'?'✅ Recibido':'⏳ Pendiente de recibir'}</div></div>`:''}
       </div>${plan}`;
     }
@@ -3455,7 +3492,7 @@ init();
       <div class="detail-mini"><div class="k">Forma de cobro</div><div class="v">${fractional?`${fm.cuotas.length} cuotas`:'Pago único'}</div></div>
       <div class="detail-mini"><div class="k">Plazo inicia desde</div><div class="v">${v3FinanceTriggerLabel(c)}</div></div>
       <div class="detail-mini"><div class="k">${fractional?'Próximo cobro':'Cobro estimado'}</div><div class="v">${fecha(expected)}</div></div>
-      <div class="detail-mini"><div class="k">Estado de cobro</div><div class="v">${v3Esc(collectionProgressLabel(c))}</div></div>
+      <div class="detail-mini"><div class="k">Estado de cobro</div><div class="v">${v3Esc(v3CollectionProgressLabel(c))}</div></div>
       <div class="detail-mini"><div class="k">Pago al creador</div><div class="v">${creatorPaymentState}</div></div>
       <div class="detail-mini"><div class="k">${fractional&&fm.pagoCreadorDesde==='cobro_marca'?'Próximo pago / último realizado':'Fecha estimada pago creador'}</div><div class="v">${fecha(creatorPay)}</div></div>
     </div>${plan}${creatorPlan}`;
