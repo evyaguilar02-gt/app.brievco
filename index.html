@@ -599,7 +599,7 @@ table{font-variant-numeric:tabular-nums}th{background:#f4f2f9;color:#5c557c;font
       <div class="cre-controls"><input class="search" type="search" id="cre-search" placeholder="Buscar creador…" aria-label="Buscar creador" oninput="renderCres()">
         <div class="filters">
           <select id="flt-cre-tier" onchange="renderCres()"></select>
-          <select id="flt-cre-nombre" onchange="renderCres()"></select>
+          <select id="flt-cre-nombre" onchange="renderCres()"></select><select id="cre-sort" onchange="renderCres()"><option value="name">Nombre A–Z</option><option value="commission">Mayor comisión</option><option value="gross">Mayores ingresos</option><option value="active">Campañas activas</option><option value="pending">Mayor saldo pendiente</option><option value="tier">Categoría</option></select>
         </div>
         <div class="toggle">
           <button id="tg-cre-cards" class="on" onclick="setCreView('cards')">▦ Cards</button>
@@ -717,7 +717,7 @@ table{font-variant-numeric:tabular-nums}th{background:#f4f2f9;color:#5c557c;font
 <div class="overlay" id="ov-det"><div class="modal" id="det-body" role="dialog" aria-modal="true" aria-label="Detalle de campaña" tabindex="-1"></div></div>
 
 <div class="overlay" id="ov-cre"><div class="modal" role="dialog" aria-modal="true" tabindex="-1">
-  <h3 id="cre-title">Nuevo creador</h3>
+  <h3 id="cre-title">Nuevo creador</h3><div class="detail-tabs" id="creator-edit-tabs"><button type="button" onclick="brievCreTab('general')">General</button><button type="button" onclick="brievCreTab('rates')">Tarifario</button><button type="button" onclick="brievCreTab('bank')">Datos bancarios</button></div><div id="cre-pane-general" class="cre-edit-pane">
   <div class="two">
     <div class="field"><label for="r-nombre">Nombre</label><input id="r-nombre" maxlength="200" placeholder="Frank"></div>
     <div class="field"><label for="r-tier">Tier</label><select id="r-tier"><option>Nano</option><option>Micro</option><option>Influencer</option></select></div>
@@ -726,9 +726,9 @@ table{font-variant-numeric:tabular-nums}th{background:#f4f2f9;color:#5c557c;font
     <div class="field"><label for="r-ig">Seguidores Instagram</label><input id="r-ig" maxlength="60" placeholder="45K"></div>
     <div class="field"><label for="r-tt">Seguidores TikTok</label><input id="r-tt" maxlength="60" placeholder="62K"></div>
   </div>
-  <p style="font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:6px 0 10px;font-weight:500">Tarifario del creador ($)</p><p class="form-hint">Registra lo que cobra el creador, sin sumar la comisión de Briev. Cambiar estas tarifas no recalcula campañas guardadas.</p>
+<div class="two"><div class="field"><label for="r-igUser">Usuario Instagram</label><input id="r-igUser" maxlength="100" placeholder="@usuario"></div><div class="field"><label for="r-ttUser">Usuario TikTok</label><input id="r-ttUser" maxlength="100" placeholder="@usuario"></div></div></div><div id="cre-pane-rates" class="cre-edit-pane" hidden><p style="font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:6px 0 10px;font-weight:500">Tarifario del creador ($)</p><p class="form-hint">Registra lo que cobra el creador, sin sumar la comisión de Briev. Cambiar estas tarifas no recalcula campañas guardadas.</p>
   <p class="form-hint">Todos los precios son opcionales. Vacío significa sin definir; 0 significa una tarifa de $0.00.</p><p class="legacy-rate form-hint" id="r-legacy-rate" hidden></p><div class="two"><div class="field"><label for="r-post">Post / carrusel ($)</label><input id="r-post" type="number" min="0" step="0.01" max="9999999999.99" placeholder="Sin definir"></div><div class="field"><label for="r-tiktok">1 TikTok ($)</label><input id="r-tiktok" type="number" min="0" step="0.01" max="9999999999.99" placeholder="Sin definir"></div><div class="field"><label for="r-reel">1 Reel ($)</label><input id="r-reel" type="number" min="0" step="0.01" max="9999999999.99" placeholder="Sin definir"></div><div class="field"><label for="r-replica">TikTok con réplica ($)</label><input id="r-replica" type="number" min="0" step="0.01" max="9999999999.99" placeholder="Sin definir"></div><div class="field"><label for="r-videos">Paq. videos ($)</label><input id="r-videos" type="number" min="0" step="0.01" max="9999999999.99" placeholder="Sin definir"></div><div class="field"><label for="r-hist">1 Historia ($)</label><input id="r-hist" type="number" min="0" step="0.01" max="9999999999.99" placeholder="Sin definir"></div><div class="field"><label for="r-set">Set historias ($)</label><input id="r-set" type="number" min="0" step="0.01" max="9999999999.99" placeholder="Sin definir"></div><div class="field"><label for="r-pauta">Derechos de pauta ($)</label><input id="r-pauta" type="number" min="0" step="0.01" max="9999999999.99" placeholder="Sin definir"></div></div><div class="two"><div class="field"><label for="r-videosDetalle">¿Qué incluye el paquete de videos?</label><input id="r-videosDetalle" maxlength="200" placeholder="Ej. 3 videos: 2 TikToks y 1 Reel"></div><div class="field"><label for="r-setDetalle">¿Qué incluye el set de historias?</label><input id="r-setDetalle" maxlength="200" placeholder="Ej. 3 historias de Instagram"></div></div>
-  <div class="modal-act"><button class="btn btn-ghost" onclick="close_('ov-cre')">Cancelar</button><button class="btn btn-grad" onclick="saveCre()">Guardar</button></div>
+</div><div id="cre-pane-bank" class="cre-edit-pane" hidden><p class="form-hint">Información privada y opcional. Se registra una sola vez por creador.</p><div class="field"><label for="r-holder">Titular de la cuenta</label><input id="r-holder" maxlength="200"></div><div class="field"><label for="r-bank">Banco</label><input id="r-bank" maxlength="120"></div><div class="field"><label for="r-account">Número de cuenta</label><input id="r-account" maxlength="100" autocomplete="off"></div><div class="two"><div class="field"><label for="r-accountType">Tipo de cuenta</label><select id="r-accountType"><option value="">Sin definir</option><option>Monetaria</option><option>Ahorro</option><option>Otra</option></select></div><div class="field"><label for="r-currency">Moneda</label><select id="r-currency"><option value="">Sin definir</option><option>GTQ</option><option>USD</option><option>Otra</option></select></div></div></div><div class="modal-act cre-save"><button class="btn btn-ghost" onclick="close_('ov-cre')">Cancelar</button><button class="btn btn-grad" onclick="saveCre()">Guardar</button></div>
 </div></div>
 
 
@@ -1045,7 +1045,7 @@ function normalizeRateCard(r){
 }
 function creatorRatesHtml(r){
   const t=normalizeRateCard(r);
-  return '<p class="form-hint">Tarifas del creador · sin comisión de Briev</p><div class="rate-grid">'+RATE_FIELDS.map(([key,label])=>`<div class="rate"><div class="r-l">${label}</div><div class="r-v">${t[key]===null?'Sin definir':money(t[key])}</div>${['videos','set'].includes(key)&&t[key+'Detalle']?`<small class="rate-detail">${esc(t[key+'Detalle'])}</small>`:''}</div>`).join('')+'</div>'+(r.tarifas?.reel?`<details class="legacy-rate"><summary>Tarifa anterior TikTok / Reel: ${money(r.tarifas.reel)}</summary><p class="form-hint">Referencia conservada. Los nuevos precios de TikTok y Reel se definen por separado.</p></details>`:'');
+  return '<p class="form-hint">Tarifas del creador · sin comisión de Briev</p><div class="rate-grid">'+RATE_FIELDS.filter(([key])=>t[key]!==null).map(([key,label])=>`<div class="rate"><div class="r-l">${label}</div><div class="r-v">${t[key]===null?'Sin definir':money(t[key])}</div>${['videos','set'].includes(key)&&t[key+'Detalle']?`<small class="rate-detail">${esc(t[key+'Detalle'])}</small>`:''}</div>`).join('')+'</div>'+(r.tarifas?.reel?`<details class="legacy-rate"><summary>Tarifa anterior TikTok / Reel: ${money(r.tarifas.reel)}</summary><p class="form-hint">Referencia conservada. Los nuevos precios de TikTok y Reel se definen por separado.</p></details>`:'');
 }
 function normalizeCreator(r){
   if(!r||typeof r!=='object'||Array.isArray(r))throw new Error('Registro de creador inválido.');
@@ -1220,7 +1220,7 @@ function buildFilters(){
 }
 function buildCreFilters(){selectFilter('flt-cre-tier',['Nano','Micro','Influencer'],'Tier: todos');selectFilter('flt-cre-nombre',cres.map(r=>r.nombre).sort(),'Creador: todos');}
 function passes(c){return(!g('flt-estado').value||c.estado===g('flt-estado').value)&&(!g('flt-creador').value||creatorName(c)===g('flt-creador').value)&&(!g('flt-marca').value||c.marca===g('flt-marca').value)&&(!g('flt-industria').value||c.industria===g('flt-industria').value)&&(!g('flt-titular').value||c.titular===g('flt-titular').value);}
-function passesCre(r){return(!g('flt-cre-tier').value||r.tier===g('flt-cre-tier').value)&&(!g('flt-cre-nombre').value||r.nombre===g('flt-cre-nombre').value)&&r.nombre.toLocaleLowerCase().includes(g('cre-search').value.trim().toLocaleLowerCase());}
+function passesCre(r){return(!g('flt-cre-tier').value||r.tier===g('flt-cre-tier').value)&&(!g('flt-cre-nombre').value||r.nombre===g('flt-cre-nombre').value)&&[r.nombre,brievCreatorExtra(r).igUser,brievCreatorExtra(r).ttUser].some(v=>String(v||'').toLocaleLowerCase().includes(g('cre-search').value.trim().toLocaleLowerCase()));}
 function titBadge(t){return t==='Propia'?'<span class="badge-tit t-pr">👤 Propia</span>':'<span class="badge-tit t-ag">🏢 Agencia</span>';}
 function renderAll(){buildFilters();renderDash();renderCamps();renderCres();}
 function renderDash(){
@@ -1454,9 +1454,12 @@ async function delCamp(i){
   if(busy||!camps[i])return;const c=structuredClone(camps[i]);if(!confirm('¿Eliminar la campaña «'+c.marca+' · '+c.nombre+'»? Esta acción no se puede deshacer.'))return;
   setBusy(true);const token=epoch;try{await deleteRecord('camp',c);if(token!==epoch)return;camps=camps.filter(x=>x.id!==c.id);close_('ov-det',true);renderAll();toast('Campaña eliminada.');}catch(e){alert(friendly(e));}finally{setBusy(false);}
 }
+function brievCreTab(tab){document.querySelectorAll('.cre-edit-pane').forEach(el=>el.hidden=el.id!=='cre-pane-'+tab);document.querySelectorAll('#creator-edit-tabs button').forEach((el,i)=>el.classList.toggle('on',['general','rates','bank'][i]===tab));}
+function brievCreatorExtra(r){return r?.extras?.perfil_creador_v1||{};}
 function openCre(i){
   if(busy||mode==='locked')return;editR=i??null;newCreId=uuid();editCreSnapshot=i===undefined?null:structuredClone(cres[i]);const r=editCreSnapshot||{nombre:'',tier:'Micro',igFollowers:'',ttFollowers:'',tarifas:{}};
   g('cre-title').textContent=editCreSnapshot?'Editar creador':'Nuevo creador';for(const [id,k] of [['nombre','nombre'],['tier','tier'],['ig','igFollowers'],['tt','ttFollowers']])g('r-'+id).value=r[k]||'';
+  const extra=brievCreatorExtra(r);for(const k of ['igUser','ttUser','holder','bank','account','accountType','currency'])g('r-'+k).value=extra[k]||'';brievCreTab('general');
   const card=normalizeRateCard(r);for(const [key] of RATE_FIELDS)g('r-'+key).value=card[key]??'';
   for(const key of ['videosDetalle','setDetalle'])g('r-'+key).value=card[key];
   g('r-legacy-rate').hidden=!r.tarifas?.reel;g('r-legacy-rate').textContent=r.tarifas?.reel?'Tarifa anterior TikTok / Reel: '+money(r.tarifas.reel)+'. Se conserva como referencia; define los dos precios por separado.':'';open_('ov-cre');
@@ -1464,11 +1467,11 @@ function openCre(i){
 async function saveCre(){
   if(busy||mode==='locked')return;
   try{
-    validateInputs('cre');const previous=editCreSnapshot,tarifas={...previous?.tarifas},tarifario=normalizeRateCard(previous||{});
+    for(const el of document.querySelectorAll('#ov-cre input,#ov-cre select'))if(!el.checkValidity()){brievCreTab(el.closest('.cre-edit-pane')?.id.replace('cre-pane-','')||'general');el.reportValidity();throw new Error('Revisa los campos del formulario.');}const previous=editCreSnapshot,tarifas={...previous?.tarifas},tarifario=normalizeRateCard(previous||{});
     for(const [key] of RATE_FIELDS)tarifario[key]=g('r-'+key).value;
     for(const key of ['videosDetalle','setDetalle'])tarifario[key]=g('r-'+key).value;
     tarifas.post=postRate(g('r-post').value);
-    const candidate=normalizeCreator({...previous,id:previous?.id||newCreId,nombre:g('r-nombre').value,tier:g('r-tier').value,igFollowers:g('r-ig').value,ttFollowers:g('r-tt').value,tarifas,tarifario});
+    const candidate=normalizeCreator({...previous,id:previous?.id||newCreId,nombre:g('r-nombre').value,tier:g('r-tier').value,igFollowers:g('r-ig').value,ttFollowers:g('r-tt').value,tarifas,tarifario,extras:{...previous?.extras,perfil_creador_v1:{...brievCreatorExtra(previous),...Object.fromEntries(['igUser','ttUser','holder','bank','account','accountType','currency'].map(k=>[k,g('r-'+k).value.trim()]))}}});
     if(cres.some(r=>r.id!==candidate.id&&r.nombre.toLocaleLowerCase()===candidate.nombre.toLocaleLowerCase()))throw new Error('Ya existe un creador con este nombre.');
     setBusy(true);const token=epoch;const saved=await writeRecord('creator',candidate,previous);if(token!==epoch)return;const i=cres.findIndex(r=>r.id===saved.id);if(i<0)cres.push(saved);else cres[i]=saved;
     fillModalSelects();close_('ov-cre',true);renderAll();syncLabel(mode==='cloud'?'Guardado en Supabase':mode==='local'?'Guardado en este navegador':'Demo sin guardar');toast('Creador guardado'+(mode==='demo'?' en la demo.':'.'));
@@ -1575,27 +1578,28 @@ function detail(i){
 function renderCres(){
   buildCreFilters();
   const items=cres.map((c,i)=>({c,i})).filter(o=>passesCre(o.c));
+  const eligible=r=>camps.filter(x=>belongs(x,r)&&x.titular!=='Propia'&&!['Prospecto','Negociación','Propuesta enviada'].includes(x.estado));
+  const stats=r=>{const a=eligible(r);return {commission:a.reduce((s,x)=>s+Number(comOf(x)||0),0),gross:a.reduce((s,x)=>s+Number(x.monto||0),0),pending:a.reduce((s,x)=>s+Number(x.pago||0)*(1-brievPaymentShare(x,true)),0),active:a.filter(isActive).length};};
+  const sort=g('cre-sort')?.value||'name';items.sort((a,b)=>(sort==='tier'?(['Nano','Micro','Influencer'].indexOf(a.c.tier)-['Nano','Micro','Influencer'].indexOf(b.c.tier)):sort==='name'?0:stats(b.c)[sort]-stats(a.c)[sort])||a.c.nombre.localeCompare(b.c.nombre,'es'));
   g("cre-count").textContent=`${items.length} de ${cres.length} creadores`;
   g("cre-grid").innerHTML= items.length? items.map(({c,i})=>{
     const t=c.tarifas||{};
     const act=camps.filter(x=>belongs(x,c)&&isActive(x));
-    const generado=camps.filter(x=>belongs(x,c)).reduce((s,x)=>s+comOf(x),0);
-    const porPagar=camps.filter(x=>belongs(x,c)&&x.pagcr!=="si").reduce((s,x)=>s+ +x.pago,0);
+    const generado=stats(c).commission;
+    const porPagar=stats(c).pending;
     const rate=(l,v)=>`<div class="rate"><div class="r-l">${l}</div><div class="r-v">${money(v)}</div></div>`;
     const actHtml= act.length? act.map(x=>`<div class="act-item"><b>${esc(x.marca)}</b> · ${esc(x.nombre||"—")}</div>`).join("") : `<div class="act-none">Sin campañas activas</div>`;
-    const metrics=[c.igFollowers?`<span class="m">📸 <b>${esc(c.igFollowers)}</b> IG</span>`:"",c.ttFollowers?`<span class="m">🎵 <b>${esc(c.ttFollowers)}</b> TikTok</span>`:""].join("");
-    return `<div class="cr">
-      <div class="cr-act"><button class="ico" onclick="openCre(${i})">✏️ Editar</button><button class="ico danger" onclick="delCre(${i})">🗑️ Eliminar</button></div>
-      <div><span class="name">${esc(c.nombre)}</span><span class="tier">${esc(c.tier||"—")}</span></div>
-      <div class="metrics">${metrics||'<span class="m" style="color:var(--muted)">Sin seguidores</span>'}</div>
-      <div class="badges"><span class="badge">🎯 ${act.length} activa${act.length!==1?"s":""}</span><span class="badge inc">💰 Genera ${money(generado)}</span><span class="badge pay">💸 Por pagarle ${money(porPagar)}</span></div>
-      <div class="act-list"><div class="h">Campañas activas</div>${actHtml}</div>
-      ${creatorRatesHtml(c)}</div>`;
+    const extra=brievCreatorExtra(c),social=(platform,handle,followers)=>{const h=String(handle||'').replace(/^@/,'');const valid=/^[a-zA-Z0-9._]{1,100}$/.test(h),url=platform==='IG'?'https://www.instagram.com/'+encodeURIComponent(h)+'/':'https://www.tiktok.com/@'+encodeURIComponent(h);return `<span class="m">${platform==='IG'?'📸':'🎵'} ${valid?`<a href="${url}" target="_blank" rel="noopener noreferrer">@${esc(h)}</a> · `:''}<b>${esc(followers||'—')}</b> ${platform}</span>`;};
+    const metrics=social('IG',extra.igUser,c.igFollowers)+social('TikTok',extra.ttUser,c.ttFollowers);
+    return `<div class="cr compact-cr"><div class="cr-compact-head"><div><span class="name">${esc(c.nombre)}</span><span class="tier">${esc(c.tier||'—')}</span></div><div class="compact-actions"><button class="ico" aria-label="Editar creador" onclick="openCre(${i})">✏️</button><details class="compact-menu"><summary class="ico" aria-label="Más opciones">⋯</summary><button class="ico danger" onclick="delCre(${i})">Eliminar</button></details></div></div>
+      <div class="metrics">${metrics}</div><div class="cr-money"><div><small>Comisión generada</small><strong>${money(generado)}</strong></div><div><small>Por pagar</small><strong>${money(porPagar)}</strong></div></div>
+      <details class="cr-fold" ${window.innerWidth>800?'open':''}><summary>Campañas activas · ${act.length}</summary><div class="act-list">${actHtml}</div></details>
+      <details class="cr-fold" ${window.innerWidth>800?'open':''}><summary>Tarifario</summary>${creatorRatesHtml(c)}</details></div>`;
   }).join("") : `<div class="empty" style="grid-column:1/-1">No hay creadores con estos filtros.</div>`;
   g("cre-rows").innerHTML= items.length? items.map(({c,i})=>{
     const act=camps.filter(x=>belongs(x,c)&&isActive(x));
-    const generado=camps.filter(x=>belongs(x,c)).reduce((s,x)=>s+comOf(x),0);
-    const porPagar=camps.filter(x=>belongs(x,c)&&x.pagcr!=="si").reduce((s,x)=>s+(+x.pago||0),0);
+    const generado=stats(c).commission;
+    const porPagar=stats(c).pending;
     return `<tr>
       <td><div class="creator-cell"><span class="avatar" aria-hidden="true">${esc(initials(c.nombre))}</span><span class="creator-name">${esc(c.nombre)}</span></div></td>
       <td><span class="tier" style="margin-left:0">${esc(c.tier||"—")}</span></td>
@@ -2035,7 +2039,8 @@ init();
   };
 
   function sortCamps(){
-    camps.sort((a,b)=>(CYCLE_ORDER[a.ciclo]??9)-(CYCLE_ORDER[b.ciclo]??9));
+    const priority=c=>['Prospecto','Negociación','Propuesta enviada'].includes(c.estado)?2:c.ciclo==='Finalizada'?3:0;
+    camps.sort((a,b)=>priority(a)-priority(b)||String(b.inicioAcuerdo||b.inicioCampana||'').localeCompare(String(a.inicioAcuerdo||a.inicioCampana||'')));
   }
 
   function setFilter(id,values,label){
@@ -3318,6 +3323,9 @@ init();
         label.textContent='Última publicación';value.textContent=fecha(v3LastPublication(c));
       }
 
+      const credit=fields.find(node=>node.querySelector('.l')?.textContent.trim()==='Días de pago');
+      if(credit){credit.querySelector('.l').textContent='Días de crédito';const fm=v3FinanceMeta(c);const days=fm.formaCobro==='fraccionado'&&Array.isArray(fm.cuotas)?[...new Set(fm.cuotas.map(r=>Number(r.dias)||0))].sort((a,b)=>a-b):[Number(c.diaspago)||0];credit.querySelector('.v').textContent=days.length?days.join(' y '):'—';}
+      const cycle=meta?.querySelector('.cycle-pill');if(top&&origin&&cycle){const group=document.createElement('div');group.className='compact-corner';top.appendChild(group);group.append(origin,cycle);}
       /* Agency card: show campaign total and Briev commission on the same row. */
       if(!v3Personal(c)){
         const old=card.querySelector('.cc-com');
@@ -3327,7 +3335,7 @@ init();
               <div class="fin-label">Monto total</div>
               <div class="fin-value">${money(c.monto)}</div>
             </div>
-            <div class="fin-block briev">
+            <div class="fin-block"><div class="fin-label">Pago creador</div><div class="fin-value">${money(c.pago)}</div></div><div class="fin-block briev">
               <div class="fin-label">Comisión Briev</div>
               <div class="fin-value">${money(comOf(c))}</div>
               <div class="fin-note">${fmtPct(c.comPct)}% del monto total</div>
@@ -3480,7 +3488,7 @@ init();
     return `<div class="detail-badges approved-detail-badges"><span class="badge-tit ${personal?'t-pr':'t-ag'}">${personal?'✨ Personal':'🏢 Agencia'}</span><span class="cycle-pill">${cycle}</span>${personal?`<span class="collab-pill">${m.tipo==='Pagada'?'💵 Pago':m.tipo==='Canje'?'🎁 Canje':'💵 + 🎁 Mixta'}</span>`:''}</div>`;
   }
   function v3DetailHeader(c,i,tab){
-    return `<div class="det-head approved-detail-head"><div><div class="m">${v3Esc(c.marca)}</div><div class="c">${v3Esc(c.nombre||'—')} · ${indTag(c.industria||'Otro')}</div></div><div class="approved-detail-actions"><button class="ico" onclick="fromDetailEdit(${i})">✏️ Editar</button><button class="ico danger" onclick="delCamp(${i})">🗑️ Eliminar</button></div></div>${v3BadgeRow(c)}<div class="detail-tabs"><button class="${tab==='summary'?'on':''}" onclick="showCampaignDetailTab(${i},'summary')">Resumen</button><button class="${tab==='deliveries'?'on':''}" onclick="showCampaignDetailTab(${i},'deliveries')">Entregables</button><button class="${tab==='finance'?'on':''}" onclick="showCampaignDetailTab(${i},'finance')">Finanzas</button></div>`;
+    return `<div class="det-head approved-detail-head"><div><div class="m">${v3Esc(c.marca)}</div><div class="c">${v3Esc(c.nombre||'—')} · ${indTag(c.industria||'Otro')}</div></div><div class="compact-corner">${v3BadgeRow(c)}<div class="approved-detail-actions"><button class="ico" aria-label="Editar campaña" onclick="fromDetailEdit(${i})">✏️</button><details class="compact-menu"><summary class="ico" aria-label="Más opciones">⋯</summary><button class="ico danger" onclick="delCamp(${i})">Eliminar</button></details></div></div></div><div class="detail-tabs"><button class="${tab==='summary'?'on':''}" onclick="showCampaignDetailTab(${i},'summary')">Resumen</button><button class="${tab==='deliveries'?'on':''}" onclick="showCampaignDetailTab(${i},'deliveries')">Entregables</button><button class="${tab==='finance'?'on':''}" onclick="showCampaignDetailTab(${i},'finance')">Finanzas</button></div>`;
   }
   function v3SummaryTab(c,i){
     const personal=v3Personal(c),m=v3PersonalMeta(c),last=v3LastPublication(c);
@@ -3504,10 +3512,9 @@ init();
         <div class="det-row"><span class="k">Brief</span><span class="v">${c.brief==='si'?'✅ Recibido':'❌ No recibido'}</span></div>
         ${v3AttachmentRows(c,i)}`;
     }
-    return `<div class="det-com approved-det-com"><span>Comisión Briev · ${fmtPct(c.comPct)}%</span><span class="v">${money(comOf(c))}</span></div>
+    return `${v3AgencyHero(c)}
       <div class="det-row"><span class="k">Creador</span><span class="v">👤 ${v3Esc(creatorName(c))}</span></div>
-      <div class="det-row"><span class="k">Monto total</span><span class="v">${money(c.monto)}</span></div>
-      <div class="det-row"><span class="k">Pago al creador</span><span class="v">${money(c.pago)}</span></div>
+
       <div class="det-row"><span class="k">Entregables</span><span class="v">${v3Esc(c.entregables||'—')}</span></div>
       <div class="det-row"><span class="k">Derechos de pauta</span><span class="v">${yn(c.pauta)}</span></div>
       <div class="det-row"><span class="k">Exclusividad</span><span class="v">${yn(c.excl)}</span></div>
@@ -3520,14 +3527,9 @@ init();
       <div class="det-row"><span class="k">Brief</span><span class="v">${c.brief==='si'?'✅ Recibido':'❌ No recibido'}</span></div>
       ${v3AttachmentRows(c,i)}`;
   }
-  function v3DeliveriesTab(c){
-    const items=v3DeliveryItems(c),last=v3LastPublication(c);
-    const rows=items.length?items.map((row,index)=>{
-      const name=textField(row.nombre||'',120)||`${v3FormatLabel(row.tipo)}${items.length>1?' '+(index+1):''}`;
-      return `<article class="detail-delivery"><div class="detail-delivery-head"><div><strong>${v3Esc(name)}</strong><span>${v3Esc(row.cantidad||1)} × ${v3Esc(v3FormatLabel(row.tipo))}</span></div></div></article>`;
-    }).join(''):'<div class="empty">Esta campaña todavía no tiene entregables estructurados. Puedes agregarlos desde Editar campaña.</div>';
-    return `<div class="detail-info-list" style="margin-bottom:12px">${v3InfoRow('Última publicación',fecha(last))}</div><div class="detail-delivery-list">${rows}</div><p class="detail-note">Briev conserva únicamente el resumen de piezas. Guiones, aprobaciones y coordinación continúan en WhatsApp.</p>`;
-  }
+  function v3DeliveriesTab(c){return `<div class="detail-finance-hero"><small>Entregables acordados</small><strong style="font-size:18px">${v3Esc(c.entregables||v3DeliveryItems(c).map(r=>`${r.cantidad||1} × ${v3FormatLabel(r.tipo)}`).join(' · ')||'—')}</strong></div>${v3InfoRow('Última publicación',fecha(v3LastPublication(c)))}`;}
+  function v3AgencyHero(c){return `<div class="detail-finance-hero"><small>Monto total campaña</small><strong>${money(c.monto)}</strong><div class="compact-hero-pair"><div><small>Pago al creador</small><b>${money(c.pago)}</b></div><div><small>Comisión Briev · ${fmtPct(c.comPct)}%</small><b>${money(comOf(c))}</b></div></div></div>`;}
+  function v3BankDetail(c){const r=cres.find(r=>belongs(c,r)),x=brievCreatorExtra(r);return `<details class="cr-fold bank-detail"><summary>Datos bancarios · ${v3Esc(creatorName(c))}</summary>${['holder','bank','account','accountType','currency'].map((k,i)=>v3InfoRow(['Titular','Banco','Número de cuenta','Tipo de cuenta','Moneda'][i],v3Esc(x[k]||'Sin registrar'))).join('')}${x.account?`<button class="ico" onclick="navigator.clipboard.writeText(this.dataset.account).then(()=>toast('Cuenta copiada')).catch(()=>toast('No se pudo copiar'))" data-account="${v3Esc(x.account)}">Copiar cuenta</button>`:''}</details>`;}
   function v3FinanceTriggerLabel(c){
     const m=v3FinanceMeta(c),t=m.cobroDesde;
     return t==='factura'?'Fecha de factura':t==='fecha_especifica'?'Fecha específica':t==='legacy'?'Fecha estimada guardada':'Última publicación';
@@ -3566,18 +3568,11 @@ init();
         ${m.tipo!=='Pagada'?`<div class="detail-mini full"><div class="k">Canje</div><div class="v">${v3Esc(m.canjeDescripcion||'—')} · ${m.canjeRecibido==='si'?'✅ Recibido':'⏳ Pendiente de recibir'}</div></div>`:''}
       </div>${plan}`;
     }
-    return `<div class="detail-finance-hero"><small>Comisión Briev · ${fmtPct(c.comPct)}%</small><strong>${money(comOf(c))}</strong></div><div class="detail-summary-grid">
-      <div class="detail-mini"><div class="k">Monto total campaña</div><div class="v">${money(c.monto)}</div></div>
-      <div class="detail-mini"><div class="k">Pago / comisión creador</div><div class="v">${money(c.pago)}</div></div>
-      <div class="detail-mini"><div class="k">Forma de cobro</div><div class="v">${fractional?`${fm.cuotas.length} cuotas`:'Pago único'}</div></div>
-      <div class="detail-mini"><div class="k">Plazo inicia desde</div><div class="v">${v3FinanceTriggerLabel(c)}</div></div>
-      <div class="detail-mini"><div class="k">${fractional?'Próximo cobro':'Cobro estimado'}</div><div class="v">${fecha(expected)}</div></div>
-      <div class="detail-mini"><div class="k">Estado de cobro</div><div class="v">${v3Esc(v3CollectionProgressLabel(c))}</div></div>
-      ${!fractional?`<div class="detail-mini"><div class="k">Fecha real de cobro</div><div class="v">${fecha(v3Date(fm.fechaCobroReal))}</div></div>`:''}
-      <div class="detail-mini"><div class="k">Pago al creador</div><div class="v">${creatorPaymentState}</div></div>
-      <div class="detail-mini"><div class="k">${fractional&&fm.pagoCreadorDesde==='cobro_marca'?'Próximo pago / último realizado':'Fecha programada de pago al creador'}</div><div class="v">${fecha(creatorPay)}</div></div>
-      ${!creatorPlan?`<div class="detail-mini full"><div class="k">Fecha real de pago al creador</div><div class="v">${fecha(v3Date(fm.fechaPagoCreadorReal))}</div></div>`:''}
-    </div>${plan}${creatorPlan}`;
+    const paid=v3PaidShare(c),cp=v3CreatorPaidShare(c),days=fractional?[...new Set(fm.cuotas.map(r=>Number(r.dias)||0))].sort((a,b)=>a-b).join(' y '):String(c.diaspago||0),base=v3Date(fm.fechaBaseCobro)||(fm.cobroDesde==='ultima_publicacion'?v3LastPublication(c):'');
+    const progress=(label,amount,share,state,cl)=>`<div class="detail-mini ${cl}"><div class="k">${label}</div><div class="v">${money(amount*share)}</div><div class="compact-progress"><span style="width:${Math.max(0,Math.min(100,share*100))}%"></span></div><small>${v3Esc(state)}</small><div class="compact-balance"><small>${cl==='collect'?'Por cobrar':'Por pagar'}</small><b>${money(amount*(1-share))}</b></div></div>`;
+    const singleCollect=v3InfoRow('Cobro estimado',fecha(expected))+v3InfoRow('Fecha real de cobro',fecha(v3Date(fm.fechaCobroReal)));
+    const singlePay=(fm.pagoCreadorDesde==='fecha_especifica'?v3InfoRow('Fecha programada',fecha(creatorPay)):'')+v3InfoRow('Fecha real de pago',fecha(v3Date(fm.fechaPagoCreadorReal)));
+    return `${v3AgencyHero(c)}<div class="detail-summary-grid">${progress('Cobrado',Number(c.monto)||0,paid,v3CollectionProgressLabel(c),'collect')}${progress('Pagado',Number(c.pago)||0,cp,creatorPaymentState,'pay')}</div><div class="compact-conditions"><b>Condiciones de cobro</b>${v3InfoRow('Forma de cobro',fractional?fm.cuotas.length+' cuotas':'Pago único')}${v3InfoRow('Plazo inicia desde',v3FinanceTriggerLabel(c))}${v3InfoRow('Fecha base',fecha(base))}${v3InfoRow('Días de crédito',days)}</div><div class="detail-tabs compact-money-tabs"><button class="on" onclick="brievMoneyTab(this,'collect')">Cobros</button><button onclick="brievMoneyTab(this,'pay')">Pagos</button></div><div data-money-pane="collect">${plan||singleCollect}</div><div data-money-pane="pay" hidden>${creatorPlan||singlePay}${v3BankDetail(c)}</div>`;
   }
   function v3RenderDetail(i,tab='summary'){
     const c=camps[i];if(!c)return;
@@ -4074,6 +4069,11 @@ init();
 <style id="briev-personal-comision-v3">
 #kpis .commission-average-inline{display:block;margin-top:6px;white-space:normal;overflow-wrap:anywhere}
 #kpis .commission-average-inline strong{font-weight:600;font-variant-numeric:tabular-nums}
+</style>
+<script>
+function brievMoneyTab(btn,tab){const host=btn.closest('#det-body');host.querySelectorAll('.compact-money-tabs button').forEach(b=>b.classList.toggle('on',b===btn));host.querySelectorAll('[data-money-pane]').forEach(el=>el.hidden=el.dataset.moneyPane!==tab);}
+</script><style>
+#ov-cre .two{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#ov-cre .field{min-width:0;margin-bottom:12px}#ov-cre .field label{overflow-wrap:anywhere}#ov-cre .field input,#ov-cre .field select{min-width:0;padding:9px;font-size:16px}#ov-cre .cre-save{position:sticky;bottom:0;background:white;padding-top:10px;padding-bottom:4px;z-index:2}#ov-cre .detail-tabs{margin-bottom:15px} .compact-corner{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex-shrink:0}.compact-corner .detail-badges{margin:0;justify-content:flex-end}.compact-menu{position:relative;display:inline-block}.compact-menu summary{list-style:none;cursor:pointer}.compact-menu summary::-webkit-details-marker{display:none}.compact-menu>button{position:absolute;right:0;top:100%;z-index:5;white-space:nowrap}.compact-actions{display:flex;gap:5px;align-items:start}.cr-compact-head{display:flex;align-items:start;justify-content:space-between;gap:8px}.compact-cr .metrics{margin:10px 0;gap:5px}.compact-cr .metrics .m{max-width:100%;overflow-wrap:anywhere;padding:5px 8px}.cr-money,.compact-hero-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:10px;background:#f4f1f8;border-radius:10px}.cr-money small,.compact-hero-pair small{display:block;font-size:10px}.cr-money strong,.compact-hero-pair b{font-size:16px;overflow-wrap:anywhere}.cr-money>div:first-child strong{color:#397c96}.cr-money>div:last-child strong{color:#86507f}.cr-fold{border-top:1px solid var(--line);margin-top:10px;padding-top:7px}.cr-fold>summary{font-size:12px;font-weight:500;cursor:pointer;min-height:34px;padding:7px 0}.cr-fold .act-list{margin:4px 0}.cr-fold .rate-grid{margin-top:5px}.compact-hero-pair{background:transparent;padding:10px 0 0;border-top:1px solid #ffffff30;margin-top:8px}.compact-hero-pair>div:last-child{text-align:right}.compact-progress{height:5px;background:#ded8e9;border-radius:5px;overflow:hidden;margin:8px 0}.compact-progress span{display:block;height:100%;background:#b677b1}.collect .compact-progress span{background:#5f9e6e}.compact-balance{border-top:1px solid var(--line);margin-top:8px;padding-top:7px}.compact-balance small,.compact-balance b{display:block}.compact-conditions{padding:12px;background:#f7f5fa;border-radius:12px;margin:12px 0;font-size:12px}.compact-conditions .detail-info-row{padding:5px 0}.cc-financial-pair{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.cc-financial-pair .fin-value{font-size:clamp(13px,1.5vw,19px);overflow-wrap:anywhere}.cc-financial-pair .fin-label{font-size:9px}.approved-detail-head{flex-wrap:nowrap!important}.approved-detail-head>div:first-child{min-width:0}.approved-detail-head .compact-corner{max-width:48%}.bank-detail{padding:10px;background:#f7f5fa;border-radius:10px}.detail-finance-hero .compact-hero-pair b{color:#fff}.detail-finance-hero .compact-hero-pair small{color:#ded9ec}@media(max-width:520px){.cc-financial-pair{grid-template-columns:1fr 1fr}.cc-financial-pair .fin-block:first-child{grid-column:1/-1}.cc-financial-pair .fin-value{font-size:17px}.compact-cr{padding:14px}.compact-cr .cr-compact-head .name{font-size:16px}.compact-cr .tier{display:table;margin:3px 0 0}.compact-cr .metrics .m{font-size:11px}.compact-cr .rate-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.compact-cr .cr-money{padding:9px}.compact-cr .cr-fold summary{min-height:36px}.compact-corner .detail-badges{flex-wrap:wrap;gap:3px}.compact-corner .detail-badges span{font-size:10px}.approved-detail-actions .ico{min-width:36px;min-height:36px}.compact-conditions .detail-info-value{font-size:11px}}
 </style>
 </body>
 </html>
