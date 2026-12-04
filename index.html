@@ -2352,6 +2352,11 @@ init();
     const val=x=>commissionHidden?'••••••':money(x);
     return `<div class="kpi lilac commission-privacy"><span class="kpi-icon" aria-hidden="true">${icon}</span><button type="button" class="commission-eye" onclick="brievToggleCommission()" aria-label="${commissionHidden?'Mostrar':'Ocultar'} importes de comisión" aria-pressed="${commissionHidden}" title="${commissionHidden?'Mostrar':'Ocultar'} comisión">${eyeIcon(commissionHidden)}</button><div class="label">Comisión Briev</div><div class="num">${val(total)}</div><div class="sub">Cobrado ${val(paid)}<br>Por cobrar ${val(pending)}${breakdown&&!commissionHidden?'<br>'+breakdown:''}</div></div>`;
   }
+  function marginKpi(icon,total,agency,personal,gross){
+    const val=x=>commissionHidden?'••••••':money(x);
+    const margin=commissionHidden?'••••••':gross>0?fmtPct(total/gross*100)+'%':'—';
+    return `<div class="kpi lilac commission-privacy"><span class="kpi-icon" aria-hidden="true">${icon}</span><button type="button" class="commission-eye" onclick="brievToggleCommission()" aria-label="${commissionHidden?'Mostrar':'Ocultar'} margen bruto" aria-pressed="${commissionHidden}">${eyeIcon(commissionHidden)}</button><div class="label">Margen bruto</div><div class="num">${val(total)}</div><div class="sub">Agencia ${val(agency)}<br>Personal ${val(personal)}<br>Margen ${margin}</div></div>`;
+  }
   function collectionKpi(cls,icon,paid,pending,paidBreakdown='',pendingBreakdown='',extra=''){
     const row=(name,value,sub)=>`<div class="dash-collection-part"><button type="button" class="dash-kpi-link collection-link" onclick="brievDashOpen('finance','${name}')"><span class="label">${name}</span><span class="num">${money(value)}</span></button>${sub?`<div class="sub collection-breakdown">${sub}</div>`:''}</div>`;
     return `<div class="kpi ${cls} ${extra} dash-collection-kpi"><span class="kpi-icon" aria-hidden="true">${icon}</span>${row('Cobrado',paid,paidBreakdown)}${row('Por cobrar',pending,pendingBreakdown)}</div>`;
@@ -2410,17 +2415,14 @@ init();
       const agencyList=list.filter(c=>!isPersonal(c)),personalList=list.filter(isPersonal);
       const amountAgency=sum(agencyList,grossAmount), amountPersonal=sum(personalList,cash);
       const active=list.filter(c=>c.ciclo==='Activa'&&!isPipelineStatus(c)).length,renewed=list.filter(c=>c.ciclo==='Renovada'&&!isPipelineStatus(c)).length,finalized=list.filter(c=>c.ciclo==='Finalizada'&&!isPipelineStatus(c)).length;
-      const commissionPaidAgency=sum(agencyList,collectedCommission);
-      const commissionPaidPersonal=sum(personalList,collectedIncome);
-      const commissionPaid=roundMoney(commissionPaidAgency+commissionPaidPersonal),commissionPending=roundMoney(inc-commissionPaid);
       const cashPaidAgency=sum(agencyList,collectedCampaignAmount);
       const cashPaidPersonal=sum(personalList,collectedCampaignAmount);
       const cashPaid=roundMoney(cashPaidAgency+cashPaidPersonal);
       const cashTotal=roundMoney(amountAgency+amountPersonal),cashPending=roundMoney(cashTotal-cashPaid);
       const creatorPaid=sum(agencyList,creatorPaidAmount),creatorPending=sum(agencyList,creatorPendingAmount);
       kp.innerHTML=
-        card('hero',icons.income,'Ingresos totales',money(cashTotal),`Agencia ${money(amountAgency)} · Personal ${money(amountPersonal)}<br>Canjes no incluidos ${money(b.barter)}`)+
-        commissionKpi(icons.amount,inc,commissionPaid,commissionPending,`Agencia ${money(b.agency)} · Personal ${money(b.personal)} · Canjes no incluidos`)+
+        card('hero',icons.income,'Ingresos totales',money(cashTotal),`Agencia ${money(amountAgency)}<br>Personal ${money(amountPersonal)}<br>Canjes no incluidos ${money(b.barter)}`)+
+        marginKpi(icons.amount,inc,b.agency,b.personal,cashTotal)+
         campaignKpi('sky',icons.active,active,renewed,finalized)+
         collectionKpi('cyan',icons.collection,cashPaid,cashPending,`Agencia ${money(cashPaidAgency)}<br>Personal ${money(cashPaidPersonal)}`,`Agencia ${money(roundMoney(amountAgency-cashPaidAgency))}<br>Personal ${money(roundMoney(amountPersonal-cashPaidPersonal))}`)+
         creatorPayKpi(icons.creators,creatorPaid,creatorPending,'Solo campañas de Agencia');
@@ -2632,7 +2634,7 @@ init();
     const undatedTotal=cashMode?(creator?missing.received:missing.received-missing.paid):missing.income;
     g('month-total').textContent=`${primaryLabel}: ${money((datedTotal+undatedTotal)/100)}`;
     if(cashMode&&(missing.received||missing.paid))g('month-total').title=`Con fecha real: ${money(datedTotal/100)}. Incluye importes sin fecha en el total, no en la línea.`;else g('month-total').removeAttribute('title');
-    const detailRows=r=>cashMode?(creator?[['Cobrado',r.received]]:[['Cobrado',r.received],['Pagado a creadores',r.paid],...(general?[['Cobrado Agencia',r.agencyReceived],['Cobrado Personal',r.personalReceived]]:[])]):creator?[['Ingreso monetario',r.personal],['Valor de canjes',r.barter]]:general?[['Comisión Briev + Personal',r.combined],['Agencia',r.agency],['Personal',r.personal],['Comisión Briev',r.commission]]:[['Comisión Briev',r.commission]];
+    const detailRows=r=>cashMode?(creator?[['Cobrado',r.received]]:[['Cobrado',r.received],['Pagado a creadores',r.paid],...(general?[['Cobrado Agencia',r.agencyReceived],['Cobrado Personal',r.personalReceived]]:[])]):creator?[['Ingreso monetario',r.personal],['Valor de canjes',r.barter]]:general?[['Margen bruto',r.combined],['Agencia',r.agency],['Personal',r.personal],['Comisión Briev',r.commission]]:[['Comisión Briev',r.commission]];
     g('month-values').innerHTML=months.length?months.map(k=>{
       const r=byMonth.get(k)||financeMonthBlank();
       const sub=detailRows(r).map(([label,value])=>`<span>${label} ${money(value/100)}</span>`).join('');
@@ -2648,7 +2650,7 @@ init();
     if(typeof Chart==='undefined'||!months.length){g('month-wrap').hidden=true;return;}
     g('month-wrap').hidden=false;
     const series=(label,key,color,more={})=>({label,data:months.map(k=>(byMonth.get(k)?.[key]||0)/100),borderColor:color,backgroundColor:color+'12',fill:false,tension:.25,pointBackgroundColor:color,pointRadius:3,borderWidth:2.5,...more});
-    const datasets=cashMode?(creator?[series('Cobrado','received','#5ec4e6')]:[series('Cobrado','received','#5ec4e6'),series('Pagado a creadores','paid','#b677b1'),series('Flujo neto','net','#26224f',{borderWidth:3})]):creator?[series('Valor total de colaboraciones','value','#26224f',{borderWidth:3}),series('Ingreso monetario','personal','#b677b1'),series('Valor de canjes','barter','#5ec4e6')]:general?[series('Ingresos totales','total','#26224f',{borderWidth:3}),series('Comisión Briev + Personal','combined','#b677b1')]:[series('Ingresos totales','total','#26224f'),series('Comisión Briev','commission','#b677b1')];
+    const datasets=cashMode?(creator?[series('Cobrado','received','#5ec4e6')]:[series('Cobrado','received','#5ec4e6'),series('Pagado a creadores','paid','#b677b1'),series('Flujo neto','net','#26224f',{borderWidth:3})]):creator?[series('Valor total de colaboraciones','value','#26224f',{borderWidth:3}),series('Ingreso monetario','personal','#b677b1'),series('Valor de canjes','barter','#5ec4e6')]:general?[series('Ingresos totales','total','#26224f',{borderWidth:3}),series('Margen bruto','combined','#b677b1')]:[series('Ingresos totales','total','#26224f'),series('Comisión Briev','commission','#b677b1')];
     charts.month=new Chart(g('chMonth'),{type:'line',plugins:[monthPointLabels],data:{labels:months.map(k=>mesCorto(k+'-01')),datasets},options:{responsive:true,maintainAspectRatio:false,animation:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:true,position:'bottom',labels:{font:{family:'Poppins',size:10},boxWidth:10,color:'#696583'}},tooltip:{callbacks:{label:ctx=>`${ctx.dataset.label}: ${money(ctx.parsed.y)}`,afterBody:items=>{if(!general||!items.length)return [];const r=byMonth.get(months[items[0].dataIndex])||financeMonthBlank();return cashMode?[`Cobrado Agencia: ${money(r.agencyReceived/100)}`,`Cobrado Personal: ${money(r.personalReceived/100)}`]:[`Agencia: ${money(r.agency/100)}`,`Personal: ${money(r.personal/100)}`,`Comisión Briev: ${money(r.commission/100)}`];}}}},scales:{x:{grid:{display:false},ticks:{autoSkip:true,maxTicksLimit:8,maxRotation:0,color:'#696583',font:{family:'Poppins',size:11}}},y:{beginAtZero:true,grid:{color:'#f0eef7'},ticks:{maxTicksLimit:5,callback:v=>money(v),font:{family:'Poppins',size:11},color:'#696583'}}}}});
   };
 
