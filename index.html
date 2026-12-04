@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- BRIEV V5: optional independent real installment dates -->
 <html lang="es">
 <head>
 <!-- BRIEV_FIX_AGENCY_COLLECTION_GROSS_2026-11-25 -->
@@ -2325,10 +2326,11 @@ init();
   }
   const card=(cls,icon,label,value,sub,extra='')=>`<div class="kpi ${cls} ${extra}"><span class="kpi-icon" aria-hidden="true">${icon}</span><div class="label">${label}</div><div class="num">${value}</div><div class="sub">${sub}</div></div>`;
 
-  let commissionHidden=false;
+  let commissionHidden=false, creatorPaymentsHidden=false;
+  window.brievToggleCreatorPayments=function(){creatorPaymentsHidden=!creatorPaymentsHidden;renderDash();};
   const eyeIcon=hidden=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>${hidden?'<path d="m3 3 18 18"/>':''}</svg>`;
   window.brievToggleCommission=function(){commissionHidden=!commissionHidden;renderDash();};
-  const previousClearSession=clearSession;clearSession=function(...args){commissionHidden=false;return previousClearSession.apply(this,args);};
+  const previousClearSession=clearSession;clearSession=function(...args){commissionHidden=false;creatorPaymentsHidden=false;return previousClearSession.apply(this,args);};
   window.brievDashOpen=function(kind,value){
     if(busy||mode==='locked')return;
     const nav=document.querySelector('.nav a[href="#camp"]');if(!nav)return;
@@ -2355,7 +2357,9 @@ init();
     return `<div class="kpi ${cls} ${extra} dash-collection-kpi"><span class="kpi-icon" aria-hidden="true">${icon}</span>${row('Cobrado',paid,paidBreakdown)}${row('Por cobrar',pending,pendingBreakdown)}</div>`;
   }
   function creatorPayKpi(icon,paid,pending,extra=''){
-    return `<div class="kpi soft dash-pay-kpi" role="group" aria-label="Pagos a creadores"><span class="kpi-icon" aria-hidden="true">${icon}</span><button type="button" class="dash-kpi-link collection-link" onclick="brievDashOpen('finance','Por pagar a creadores')"><span class="label">Por pagar a creadores</span><span class="num">${money(pending)}</span></button><div class="sub">${dashLink('finance','Pagado a creadores',`Pagado ${money(paid)}`)}<br>${dashLink('finance','Por pagar a creadores',`Por pagar ${money(pending)}`)}${extra?'<br>'+extra:''}</div></div>`;
+    const val=x=>creatorPaymentsHidden?'••••••':money(x);
+    const row=(label,value,filter)=>`<div class="dash-collection-part"><button type="button" class="dash-kpi-link collection-link" onclick="brievDashOpen('finance','${filter}')"><span class="label">${label}</span><span class="num">${val(value)}</span></button></div>`;
+    return `<div class="kpi soft dash-pay-kpi dash-collection-kpi" role="group" aria-label="Pagos a creadores"><span class="kpi-icon" aria-hidden="true">${icon}</span><button type="button" class="commission-eye" onclick="brievToggleCreatorPayments()" aria-label="${creatorPaymentsHidden?'Mostrar':'Ocultar'} importes de pagos a creadores" aria-pressed="${creatorPaymentsHidden}">${eyeIcon(creatorPaymentsHidden)}</button>${row('Pagado a creadores',paid,'Pagado a creadores')}${row('Por pagar a creadores',pending,'Por pagar a creadores')}</div>`;
   }
   g('kpis').addEventListener('click',event=>{
     if(event.target.closest('button'))return;
@@ -2396,8 +2400,8 @@ init();
       const commissionPaid=sum(list,collectedCommission),commissionPending=roundMoney(inc-commissionPaid);
       const creatorPaid=sum(list,creatorPaidAmount),creatorPending=sum(list,creatorPendingAmount);
       kp.innerHTML=
-        commissionKpi(icons.amount,inc,commissionPaid,commissionPending)+
         card('hero',icons.income,'Ingresos totales',money(fact),`${list.filter(c=>!isPipelineStatus(c)).length} campañas de agencia`)+
+        commissionKpi(icons.amount,inc,commissionPaid,commissionPending)+
         campaignKpi('sky',icons.active,active,renewed,finalized)+
         collectionKpi('cyan',icons.collection,paid,pending)+
         creatorPayKpi(icons.creators,creatorPaid,creatorPending);
@@ -2415,8 +2419,8 @@ init();
       const cashTotal=roundMoney(amountAgency+amountPersonal),cashPending=roundMoney(cashTotal-cashPaid);
       const creatorPaid=sum(agencyList,creatorPaidAmount),creatorPending=sum(agencyList,creatorPendingAmount);
       kp.innerHTML=
-        commissionKpi(icons.amount,inc,commissionPaid,commissionPending,`Agencia ${money(b.agency)} · Personal ${money(b.personal)} · Canjes no incluidos`)+
         card('hero',icons.income,'Ingresos totales',money(cashTotal),`Agencia ${money(amountAgency)} · Personal ${money(amountPersonal)}<br>Canjes no incluidos ${money(b.barter)}`)+
+        commissionKpi(icons.amount,inc,commissionPaid,commissionPending,`Agencia ${money(b.agency)} · Personal ${money(b.personal)} · Canjes no incluidos`)+
         campaignKpi('sky',icons.active,active,renewed,finalized)+
         collectionKpi('cyan',icons.collection,cashPaid,cashPending,`Agencia ${money(cashPaidAgency)}<br>Personal ${money(cashPaidPersonal)}`,`Agencia ${money(roundMoney(amountAgency-cashPaidAgency))}<br>Personal ${money(roundMoney(amountPersonal-cashPaidPersonal))}`)+
         creatorPayKpi(icons.creators,creatorPaid,creatorPending,'Solo campañas de Agencia');
@@ -2594,6 +2598,7 @@ init();
       if(isPipelineStatus(c))continue;
       if(mode==='income'){
         const date=financeMonthDate(c.inicioAcuerdo),gross=cents(grossAmount(c)),gift=creator?cents(barter(c)):0;
+        if(!gross&&!gift)continue;
         if(!date){missing.income+=gross+gift;continue;}
         const r=bucket(date);
         if(isPersonal(c)){r.personal+=gross;r.barter+=gift;}else{r.agency+=gross;r.commission+=cents(agencyCommission(c));}
@@ -2616,26 +2621,29 @@ init();
   drawMonth = function(){
     const mode=brievMonthMode,creator=brievContext==='creator',general=brievContext==='general',cashMode=mode==='cash';
     const {byMonth,missing}=financeMonthModel(scope(),mode,brievContext);
-    const keys=[...byMonth.keys()].sort(),months=[];
-    if(keys.length){let[y,m]=keys[0].split('-').map(Number);const last=keys.at(-1);while(`${y}-${String(m).padStart(2,'0')}`<=last){months.push(`${y}-${String(m).padStart(2,'0')}`);m++;if(m>12){m=1;y++;}}}
+    const months=[...byMonth.keys()].sort();
     const title=document.querySelector('.monthly-panel h3'),note=document.querySelector('.monthly-panel .chart-note');
     title.textContent='💵 Evolución Financiera';
-    note.textContent=cashMode?'Según fechas reales de cobro y pago. No incluye canjes ni vencimientos estimados.':creator?'Según fecha del acuerdo / contrato. Ingreso monetario y valor de canjes.':general?'Según fecha del acuerdo / contrato. Incluye Agencia y Personal, sin canjes.':'Según fecha del acuerdo / contrato. No representa la fecha de cobro.';
+    note.textContent=(cashMode?'Según fechas reales de cobro y pago. No incluye canjes ni vencimientos estimados.':creator?'Según fecha del acuerdo / contrato. Ingreso monetario y valor de canjes.':general?'Según fecha del acuerdo / contrato. Incluye Agencia y Personal, sin canjes.':'Según fecha del acuerdo / contrato. No representa la fecha de cobro.')+' Solo meses con movimiento.';
     for(const [id,active] of [['month-mode-income',!cashMode],['month-mode-cash',cashMode]]){const btn=g(id);btn.classList.toggle('on',active);btn.setAttribute('aria-pressed',String(active));}
     const primary=cashMode?(creator?'received':'net'):creator?'value':'total';
     const primaryLabel=cashMode?(creator?'Cobrado':'Flujo neto'):creator?'Valor total de colaboraciones':'Ingresos totales';
-    g('month-total').textContent=`${primaryLabel}: ${money([...byMonth.values()].reduce((n,r)=>n+r[primary],0)/100)}`;
+    const datedTotal=[...byMonth.values()].reduce((n,r)=>n+r[primary],0);
+    const undatedTotal=cashMode?(creator?missing.received:missing.received-missing.paid):missing.income;
+    g('month-total').textContent=`${primaryLabel}: ${money((datedTotal+undatedTotal)/100)}`;
+    if(cashMode&&(missing.received||missing.paid))g('month-total').title=`Con fecha real: ${money(datedTotal/100)}. Incluye importes sin fecha en el total, no en la línea.`;else g('month-total').removeAttribute('title');
     const detailRows=r=>cashMode?(creator?[['Cobrado',r.received]]:[['Cobrado',r.received],['Pagado a creadores',r.paid],...(general?[['Cobrado Agencia',r.agencyReceived],['Cobrado Personal',r.personalReceived]]:[])]):creator?[['Ingreso monetario',r.personal],['Valor de canjes',r.barter]]:general?[['Comisión Briev + Personal',r.combined],['Agencia',r.agency],['Personal',r.personal],['Comisión Briev',r.commission]]:[['Comisión Briev',r.commission]];
     g('month-values').innerHTML=months.length?months.map(k=>{
       const r=byMonth.get(k)||financeMonthBlank();
       const sub=detailRows(r).map(([label,value])=>`<span>${label} ${money(value/100)}</span>`).join('');
       return `<div class="month-chip"><span>${mesLargo(k+'-01')}</span><strong>${money(r[primary]/100)}</strong><small class="month-breakdown">${sub}</small></div>`;
-    }).join(''):`<p class="form-hint">${cashMode?'No hay cobros o pagos con fecha real registrada.':'Agrega campañas con fecha de acuerdo para ver la evolución mensual.'}</p>`;
+    }).join(''):`<p class="form-hint">${cashMode?'No hay movimientos con fecha real registrada para graficar. Consulta los importes sin fecha.':'Agrega campañas con fecha de acuerdo para ver la evolución mensual.'}</p>`;
     const missingNotes=[];
     if(missing.income)missingNotes.push(`${money(missing.income/100)} sin fecha de acuerdo / contrato`);
     if(missing.received)missingNotes.push(`Cobrado sin fecha real: ${money(missing.received/100)}`);
     if(missing.paid)missingNotes.push(`Pagado a creadores sin fecha real: ${money(missing.paid/100)}`);
-    g('month-missing').textContent=missingNotes.length?missingNotes.join(' · ')+' · Incluidos en los KPI, no asignados a un mes.':'';
+    g('month-missing').textContent=missingNotes.length?missingNotes.join(' · ')+' · Incluidos en el total y los KPI, no asignados a un mes. Completa las fechas reales en Finanzas para verlos en la gráfica.':'';
+    g('month-missing').classList.toggle('month-undated-notice',missingNotes.length>0);
     charts.month?.destroy();delete charts.month;g('month-wrap').style.width='100%';
     if(typeof Chart==='undefined'||!months.length){g('month-wrap').hidden=true;return;}
     g('month-wrap').hidden=false;
@@ -2898,7 +2906,11 @@ init();
     if(prefix!=='camp')return v3BaseValidateInputs(prefix);
     const inputs=[...document.querySelectorAll('#ov-camp input, #ov-camp select, #ov-camp textarea')];
     for(const el of inputs){
-      if(el.id==='c-fecha-publicacion-final')el.required=false;
+      if(el.type==='date'&&(el.id==='c-fecha-publicacion-final'||el.id==='c-fecha-cobro-real'||el.id==='c-fecha-pago-creador-real'||el.id.startsWith('installment-real-')||el.id.startsWith('creator-payment-date-'))){
+        el.required=false;
+        // A missing date never blocks a campaign; validate only actual dates.
+        if(!el.value)continue;
+      }
       if(el.disabled||el.type==='hidden'||el.checkValidity())continue;
       const panel=el.closest('.campaign-edit-panel');
       if(panel?.id==='camp-edit-deliveries')switchCampaignEditTab('deliveries');
@@ -3006,7 +3018,7 @@ init();
       <div class="field installment-state"><label for="installment-state-${row.id}">Estado</label><select id="installment-state-${row.id}" onchange="changeInstallment(${row.id},'estado',this.value)">${['Pendiente','Facturado','Pagado'].map(value=>`<option value="${value}"${row.estado===value?' selected':''}>${value==='Pendiente'?'⏳ Pendiente':value==='Facturado'?'🧾 Facturado':'✅ Cobrado'}</option>`).join('')}</select></div>
       <div class="installment-preview" id="installment-preview-${row.id}"></div>
       <button type="button" class="btn btn-ghost installment-remove" aria-label="Eliminar cuota ${index+1}" onclick="removeInstallment(${row.id})">🗑️</button>
-      <div class="field installment-real-date"><label for="installment-real-${row.id}">Fecha real de cobro (opcional)</label><input id="installment-real-${row.id}" type="date" value="${v3Esc(row.fechaCobroReal||'')}" onchange="changeInstallment(${row.id},'fechaCobroReal',this.value)"></div>
+      <div class="field installment-real-date"><label for="installment-real-${row.id}">Fecha real de cobro (opcional)</label><input id="installment-real-${row.id}" type="date" value="${v3Esc(row.fechaCobroReal||'')}" ${row.estado==='Pagado'?'':'disabled'} oninput="changeInstallment(${row.id},'fechaCobroReal',this.value)" onchange="changeInstallment(${row.id},'fechaCobroReal',this.value)"></div>
     </div>`).join('');
     g('c-cuota-add').disabled=v3InstallmentDraft.length>=24;v3RefreshInstallmentPreview();
     if(focusId!==null)g(`installment-pct-${focusId}`)?.focus();
@@ -3020,7 +3032,12 @@ init();
   window.changeInstallment=function(id,key,value){
     const row=v3InstallmentDraft.find(item=>item.id===id);if(!row||!['porcentaje','dias','estado','fechaCobroReal'].includes(key))return;
     if(key==='fechaCobroReal'){row.fechaCobroReal=v3Date(value);return;}
-    row[key]=key==='estado'?value:key==='dias'?Math.max(0,Math.trunc(Number(value)||0)):roundMoney(value||0);v3RefreshInstallmentPreview();
+    row[key]=key==='estado'?value:key==='dias'?Math.max(0,Math.trunc(Number(value)||0)):roundMoney(value||0);
+    if(key==='estado'){
+      const realInput=g(`installment-real-${row.id}`);
+      if(realInput){realInput.required=false;realInput.disabled=row.estado!=='Pagado';}
+    }
+    v3RefreshInstallmentPreview();
   };
   window.toggleInstallmentMode=function(changed=false){
     const fractional=g('c-forma-cobro')?.value==='fraccionado';
@@ -3133,6 +3150,11 @@ init();
       const totalPct=roundMoney(v3InstallmentDraft.reduce((sum,row)=>sum+(Number(row.porcentaje)||0),0));
       if(Math.abs(totalPct-100)>.009)throw new Error('Las cuotas deben sumar exactamente 100%.');
       if(v3InstallmentDraft.some(row=>Number(row.porcentaje)<=0||Number(row.dias)<0))throw new Error('Revisa el porcentaje y plazo de cada cuota.');
+      // Read the individual date controls at save time, including Safari input changes.
+      for(const row of v3InstallmentDraft){
+        const input=g(`installment-real-${row.id}`);
+        if(row.estado==='Pagado'&&input&&!input.disabled)row.fechaCobroReal=validDate(input.value||'');
+      }
       installments=v3InstallmentDates().map(row=>({uid:row.uid||uuid(),porcentaje:roundMoney(row.porcentaje),dias:Math.max(0,Math.trunc(Number(row.dias)||0)),estado:row.estado,fechaEstimada:row.fechaEstimada,importe:v3InstallmentAmount(row),fechaCobroReal:validDate(row.fechaCobroReal||'')}));
       const pendingDates=installments.filter(row=>row.estado!=='Pagado'&&row.fechaEstimada).map(row=>row.fechaEstimada).sort();
       const allDates=installments.map(row=>row.fechaEstimada).filter(Boolean).sort();
@@ -4030,6 +4052,10 @@ init();
 <style id="briev-evolucion-financiera-v3">
 .month-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;min-width:0}.month-toolbar .toggle{border:1px solid var(--line);width:auto}.month-toolbar .toggle button{white-space:nowrap}.installment-row .installment-real-date{grid-column:1/-1;max-width:260px;margin:0}.month-toolbar #month-total{white-space:normal;text-align:right;font-variant-numeric:tabular-nums}
 @media(max-width:520px){.month-toolbar{width:100%;justify-content:space-between}.month-toolbar .toggle{flex:0 1 auto}.month-toolbar .toggle button{padding:7px 10px}.month-toolbar #month-total{text-align:left}.installment-row .installment-real-date{max-width:none}}
+</style>
+<style id="briev-evolucion-v4-layout">
+.monthly-panel #month-missing.month-undated-notice{padding:10px 12px;border-radius:9px;background:#f4f1f8;color:#514b70;line-height:1.6;font-size:11px}
+.dash-pay-kpi .dash-collection-part .num{font-variant-numeric:tabular-nums}
 </style>
 </body>
 </html>
