@@ -482,6 +482,7 @@ table{font-variant-numeric:tabular-nums}th{background:#f4f2f9;color:#5c557c;font
   .follow-campaign{font-size:10.5px}
 }
 </style>
+<meta name="briev-build" content="2026-12-04-personal-comision-v3">
 </head>
 <body>
 <section class="auth" id="auth-screen"><div class="auth-card"><div class="auth-brand"><svg role="img" aria-label="Briev Co." class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 889.15 238.23">
@@ -746,7 +747,7 @@ table{font-variant-numeric:tabular-nums}th{background:#f4f2f9;color:#5c557c;font
     <span class="excel-include-title">Contenido de la exportación</span>
     <span>✓ Campañas</span><span>✓ Entregables</span><span>✓ Seguimiento</span>
   </div>
-  <p class="form-hint">El XLSX adapta sus columnas a General, Agencia o Creadora y omite campos que no aplican. El PDF presenta un reporte con resumen, campañas y seguimiento pendiente.</p>
+  <p class="form-hint">El XLSX adapta sus columnas a General, Agencia o Personal y omite campos que no aplican. El PDF presenta un reporte con resumen, campañas y seguimiento pendiente.</p>
   <div class="export-actions">
     <button class="btn btn-ghost export-format" type="button" onclick="downloadCampaignExcel()"><span class="export-format-icon" aria-hidden="true">▦</span><span class="export-format-copy"><strong>Excel (.xlsx)</strong><small>Datos completos para filtrar y analizar</small></span></button>
     <button class="btn btn-grad export-format" type="button" onclick="downloadCampaignPdf()"><span class="export-format-icon" aria-hidden="true">▤</span><span class="export-format-copy"><strong>PDF (.pdf)</strong><small>Reporte listo para presentar o compartir</small></span></button>
@@ -1999,7 +2000,7 @@ init();
     return `<div class="briev-context-switch" aria-label="Cambiar vista">
       <button id="${prefix}-general" type="button" onclick="setBrievContext('general')">◉ General</button>
       <button id="${prefix}-agency" type="button" onclick="setBrievContext('agency')">🏢 Agencia</button>
-      <button id="${prefix}-creator" type="button" onclick="setBrievContext('creator')">✨ Creadora</button>
+      <button id="${prefix}-creator" type="button" onclick="setBrievContext('creator')">✨ Personal</button>
     </div>`;
   }
 
@@ -2351,7 +2352,7 @@ init();
   function commissionKpi(icon,total,paid,pending,gross){
     const average=commissionHidden?'••••••':gross>0?fmtPct(total/gross*100)+'%':'—';
     const val=x=>commissionHidden?'••••••':money(x);
-    return `<div class="kpi lilac commission-privacy"><span class="kpi-icon" aria-hidden="true">${icon}</span><button type="button" class="commission-eye" onclick="brievToggleCommission()" aria-label="${commissionHidden?'Mostrar':'Ocultar'} importes de comisión" aria-pressed="${commissionHidden}" title="${commissionHidden?'Mostrar':'Ocultar'} comisión">${eyeIcon(commissionHidden)}</button><div class="label">Comisión Briev</div><div class="num">${val(total)}</div><div class="sub">Cobrado ${val(paid)}<br>Por cobrar ${val(pending)}<br>Comisión promedio ${average}</div></div>`;
+    return `<div class="kpi lilac commission-privacy" data-build="personal-comision-v3"><span class="kpi-icon" aria-hidden="true">${icon}</span><button type="button" class="commission-eye" onclick="brievToggleCommission()" aria-label="${commissionHidden?'Mostrar':'Ocultar'} importes de comisión" aria-pressed="${commissionHidden}" title="${commissionHidden?'Mostrar':'Ocultar'} comisión">${eyeIcon(commissionHidden)}</button><div class="label">Comisión Briev</div><div class="num">${val(total)}</div><div class="sub">Comisión cobrada ${val(paid)}<br>Comisión pendiente ${val(pending)}<br><span class="commission-average-inline">Comisión promedio <strong>${average}</strong></span></div></div>`;
   }
   function marginKpi(icon,total,agency,personal,gross){
     const val=x=>commissionHidden?'••••••':money(x);
@@ -2386,7 +2387,7 @@ init();
     const list=scope(),icons=kpiIcons(),kp=g('kpis');
     kp.classList.toggle('creator-kpis',brievContext==='creator');
     const eyebrow=g('page-dash')?.querySelector('.eyebrow');
-    if(eyebrow) eyebrow.textContent=brievContext==='general'?'Briev Co. / Vista general':brievContext==='agency'?'Briev Co. / Agencia':'Briev Co. / Creadora';
+    if(eyebrow) eyebrow.textContent=brievContext==='general'?'Briev Co. / Vista general':brievContext==='agency'?'Briev Co. / Agencia':'Briev Co. / Personal';
 
     if(brievContext==='creator'){
       const cashTotal=sum(list,cash),barterTotal=sum(list,barter),total=roundMoney(cashTotal+barterTotal);
@@ -2849,7 +2850,7 @@ init();
     if(active?.id?.endsWith('-creator'))return 'creator';
     return 'general';
   };
-  const v3ContextLabel = () => ({general:'General',agency:'Agencia',creator:'Creadora'})[v3Context()];
+  const v3ContextLabel = () => ({general:'General',agency:'Agencia',creator:'Personal'})[v3Context()];
   const v3FormatLabel = type => DELIVERY_TYPES.find(([key])=>key===type)?.[1]||type||'Contenido';
   const v3Esc = value => esc(String(value??''));
   const v3DeliveryItems = c => Array.isArray(c?.extras?.entregables_v1?.items)?c.extras.entregables_v1.items:[];
@@ -3651,7 +3652,7 @@ init();
       'Derechos de pauta (días)':common['Derechos de pauta (días)'],'Exclusividad (días)':common['Exclusividad (días)'],'Entregables':common['Entregables'],'Documentos':common['Documentos']
     };
     return {
-      'Origen':personal?'Creadora':'Agencia','Marca':common['Marca'],'Nombre campaña':common['Nombre campaña'],'Industria':common['Industria'],'Creador':personal?V3_SELF_NAME:creatorName(c),'Ciclo':common['Ciclo'],'Status':common['Status'],
+      'Origen':personal?'Personal':'Agencia','Marca':common['Marca'],'Nombre campaña':common['Nombre campaña'],'Industria':common['Industria'],'Creador':personal?V3_SELF_NAME:creatorName(c),'Ciclo':common['Ciclo'],'Status':common['Status'],
       'Monto monetario (USD)':personal?v3Cash(c):roundMoney(c.monto||0),'Ingreso / comisión (USD)':personal?v3Cash(c):comOf(c),'Valor de canje (USD)':personal?v3Barter(c):0,
       'Fecha acuerdo / contrato':common['Fecha acuerdo / contrato'],'Última publicación':common['Última publicación'],'Fecha estimada de cobro':common['Fecha estimada de cobro'],'Estado de cobro':common['Estado de cobro'],
       'Entregables':common['Entregables'],'Documentos':common['Documentos']
@@ -3661,7 +3662,7 @@ init();
     const rows=[];
     list.forEach(c=>{
       const items=v3DeliveryItems(c);
-      const base={'Marca':c.marca||'','Campaña':c.nombre||'',...(v3Context()==='general'?{'Origen':v3Personal(c)?'Creadora':'Agencia'}:{}),...(v3Context()!=='creator'?{'Creador':v3Personal(c)?V3_SELF_NAME:creatorName(c)}:{})};
+      const base={'Marca':c.marca||'','Campaña':c.nombre||'',...(v3Context()==='general'?{'Origen':v3Personal(c)?'Personal':'Agencia'}:{}),...(v3Context()!=='creator'?{'Creador':v3Personal(c)?V3_SELF_NAME:creatorName(c)}:{})};
       if(!items.length){
         rows.push({...base,'Nombre entregable':'','Formato':'','Cantidad':'','Notas / resumen':c.entregables||''});
         return;
@@ -3676,7 +3677,7 @@ init();
   function v3FollowupExcelRows(list){
     return v3TrackingEvents(list).map(e=>{
       const t=v3EventTiming(e);
-      return {'Fecha':e.iso,'Estado':t.group==='Vencidos'?'Vencido':t.group,'Acción':e.action,...(v3Context()==='general'?{'Origen':v3Personal(e.c)?'Creadora':'Agencia'}:{}),'Marca':e.c.marca||'','Campaña':e.c.nombre||'',...(v3Context()!=='creator'?{'Creador':v3Personal(e.c)?V3_SELF_NAME:creatorName(e.c)}:{}),'Monto (USD)':e.amount||0,'Detalle':e.extra||''};
+      return {'Fecha':e.iso,'Estado':t.group==='Vencidos'?'Vencido':t.group,'Acción':e.action,...(v3Context()==='general'?{'Origen':v3Personal(e.c)?'Personal':'Agencia'}:{}),'Marca':e.c.marca||'','Campaña':e.c.nombre||'',...(v3Context()!=='creator'?{'Creador':v3Personal(e.c)?V3_SELF_NAME:creatorName(e.c)}:{}),'Monto (USD)':e.amount||0,'Detalle':e.extra||''};
     });
   }
   function v3FitWorksheet(ws,rows){
@@ -3725,7 +3726,7 @@ init();
     const common=[['Campañas',String(list.length)],['Pipeline',String(list.filter(pipeline).length)]];
     if(v3Context()==='agency')return [...common,['Monto campañas',money(sum(agency,c=>c.monto))],['Comisión Briev',money(sum(agency,comOf))],['Por cobrar',money(sum(agency,c=>comOf(c)*(1-paidRatio(c))))]];
     if(v3Context()==='creator')return [...common,['Ingreso monetario',money(sum(personal,v3Cash))],['Valor de canjes',money(sum(personal,v3Barter))],['Valor total',money(sum(personal,c=>v3Cash(c)+v3Barter(c)))]];
-    return [...common,['Monto agencia',money(sum(agency,c=>c.monto))],['Comisión Briev',money(sum(agency,comOf))],['Valor creadora',money(sum(personal,c=>v3Cash(c)+v3Barter(c)))]];
+    return [...common,['Monto agencia',money(sum(agency,c=>c.monto))],['Comisión Briev',money(sum(agency,comOf))],['Valor personal',money(sum(personal,c=>v3Cash(c)+v3Barter(c)))]];
   }
   function v3PdfCampaignRows(list){
     const pipeline=c=>['Prospecto','Negociación','Propuesta enviada'].includes(c?.estado);
@@ -3736,7 +3737,7 @@ init();
       const collection=personal&&pm.tipo==='Canje'?'No aplica':c.cobro==='Pagado'?'Cobrado':c.cobro==='Facturado'?'Facturado':'Pendiente';
       return [
         `${c.marca||'—'}\n${c.nombre||'—'}`,
-        `${personal?'Creadora':'Agencia'}\n${personal?V3_SELF_NAME:(creatorName(c)||'—')}`,
+        `${personal?'Personal':'Agencia'}\n${personal?V3_SELF_NAME:(creatorName(c)||'—')}`,
         c.industria||'—',
         `${v3StatusText(c.estado)||'—'}\n${c.ciclo||'—'}`,
         amount,result,last?fecha(last):'—',collection
@@ -4065,6 +4066,14 @@ init();
 #kpis .commission-privacy > .commission-eye{position:absolute;top:10px;right:10px;z-index:5;display:grid;visibility:visible;opacity:1;place-items:center;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;pointer-events:auto;touch-action:manipulation}
 #kpis .dash-pay-kpi > .kpi-icon{min-height:28px;margin-right:48px}
 #kpis .dash-pay-kpi > .dash-collection-part{position:relative;z-index:0}
+</style>
+<style id="briev-commission-average-v2">
+#kpis .commission-average{display:flex;flex-direction:column;gap:3px;border-top:1px solid #26224f18;margin-top:10px;padding-top:9px;color:#514b70;font-size:11px;line-height:1.4;visibility:visible;overflow:visible}
+#kpis .commission-average strong{font-size:17px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+</style>
+<style id="briev-personal-comision-v3">
+#kpis .commission-average-inline{display:block;margin-top:6px;white-space:normal;overflow-wrap:anywhere}
+#kpis .commission-average-inline strong{font-weight:600;font-variant-numeric:tabular-nums}
 </style>
 </body>
 </html>
