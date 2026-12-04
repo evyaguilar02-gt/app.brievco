@@ -2326,11 +2326,11 @@ init();
   }
   const card=(cls,icon,label,value,sub,extra='')=>`<div class="kpi ${cls} ${extra}"><span class="kpi-icon" aria-hidden="true">${icon}</span><div class="label">${label}</div><div class="num">${value}</div><div class="sub">${sub}</div></div>`;
 
-  let commissionHidden=false, creatorPaymentsHidden=false;
+  let commissionHidden=true, creatorPaymentsHidden=true;
   window.brievToggleCreatorPayments=function(){creatorPaymentsHidden=!creatorPaymentsHidden;renderDash();};
   const eyeIcon=hidden=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>${hidden?'<path d="m3 3 18 18"/>':''}</svg>`;
   window.brievToggleCommission=function(){commissionHidden=!commissionHidden;renderDash();};
-  const previousClearSession=clearSession;clearSession=function(...args){commissionHidden=false;creatorPaymentsHidden=false;return previousClearSession.apply(this,args);};
+  const previousClearSession=clearSession;clearSession=function(...args){commissionHidden=true;creatorPaymentsHidden=true;return previousClearSession.apply(this,args);};
   window.brievDashOpen=function(kind,value){
     if(busy||mode==='locked')return;
     const nav=document.querySelector('.nav a[href="#camp"]');if(!nav)return;
@@ -2348,9 +2348,10 @@ init();
       dashLink('cycle','Activa',`Activas ${active}`),dashLink('cycle','Renovada',`Renovadas ${renewed}`),dashLink('cycle','Finalizada',`Finalizadas ${finalized}`)
     ].join('<br>'),extra);
   }
-  function commissionKpi(icon,total,paid,pending,breakdown=''){
+  function commissionKpi(icon,total,paid,pending,gross){
+    const average=commissionHidden?'••••••':gross>0?fmtPct(total/gross*100)+'%':'—';
     const val=x=>commissionHidden?'••••••':money(x);
-    return `<div class="kpi lilac commission-privacy"><span class="kpi-icon" aria-hidden="true">${icon}</span><button type="button" class="commission-eye" onclick="brievToggleCommission()" aria-label="${commissionHidden?'Mostrar':'Ocultar'} importes de comisión" aria-pressed="${commissionHidden}" title="${commissionHidden?'Mostrar':'Ocultar'} comisión">${eyeIcon(commissionHidden)}</button><div class="label">Comisión Briev</div><div class="num">${val(total)}</div><div class="sub">Cobrado ${val(paid)}<br>Por cobrar ${val(pending)}${breakdown&&!commissionHidden?'<br>'+breakdown:''}</div></div>`;
+    return `<div class="kpi lilac commission-privacy"><span class="kpi-icon" aria-hidden="true">${icon}</span><button type="button" class="commission-eye" onclick="brievToggleCommission()" aria-label="${commissionHidden?'Mostrar':'Ocultar'} importes de comisión" aria-pressed="${commissionHidden}" title="${commissionHidden?'Mostrar':'Ocultar'} comisión">${eyeIcon(commissionHidden)}</button><div class="label">Comisión Briev</div><div class="num">${val(total)}</div><div class="sub">Cobrado ${val(paid)}<br>Por cobrar ${val(pending)}<br>Comisión promedio ${average}</div></div>`;
   }
   function marginKpi(icon,total,agency,personal,gross){
     const val=x=>commissionHidden?'••••••':money(x);
@@ -2364,7 +2365,7 @@ init();
   function creatorPayKpi(icon,paid,pending,extra=''){
     const val=x=>creatorPaymentsHidden?'••••••':money(x);
     const row=(label,value,filter)=>`<div class="dash-collection-part"><button type="button" class="dash-kpi-link collection-link" onclick="brievDashOpen('finance','${filter}')"><span class="label">${label}</span><span class="num">${val(value)}</span></button></div>`;
-    return `<div class="kpi soft dash-pay-kpi dash-collection-kpi" role="group" aria-label="Pagos a creadores"><span class="kpi-icon" aria-hidden="true">${icon}</span><button type="button" class="commission-eye" onclick="brievToggleCreatorPayments()" aria-label="${creatorPaymentsHidden?'Mostrar':'Ocultar'} importes de pagos a creadores" aria-pressed="${creatorPaymentsHidden}">${eyeIcon(creatorPaymentsHidden)}</button>${row('Pagado a creadores',paid,'Pagado a creadores')}${row('Por pagar a creadores',pending,'Por pagar a creadores')}</div>`;
+    return `<div class="kpi soft dash-pay-kpi dash-collection-kpi commission-privacy" role="group" aria-label="Pagos a creadores"><span class="kpi-icon" aria-hidden="true">${icon}</span><button type="button" class="commission-eye" onclick="brievToggleCreatorPayments()" aria-label="${creatorPaymentsHidden?'Mostrar':'Ocultar'} importes de pagos a creadores" aria-pressed="${creatorPaymentsHidden}">${eyeIcon(creatorPaymentsHidden)}</button>${row('Pagado a creadores',paid,'Pagado a creadores')}${row('Por pagar a creadores',pending,'Por pagar a creadores')}</div>`;
   }
   g('kpis').addEventListener('click',event=>{
     if(event.target.closest('button'))return;
@@ -2406,7 +2407,7 @@ init();
       const creatorPaid=sum(list,creatorPaidAmount),creatorPending=sum(list,creatorPendingAmount);
       kp.innerHTML=
         card('hero',icons.income,'Ingresos totales',money(fact),`${list.filter(c=>!isPipelineStatus(c)).length} campañas de agencia`)+
-        commissionKpi(icons.amount,inc,commissionPaid,commissionPending)+
+        commissionKpi(icons.amount,inc,commissionPaid,commissionPending,fact)+
         campaignKpi('sky',icons.active,active,renewed,finalized)+
         collectionKpi('cyan',icons.collection,paid,pending)+
         creatorPayKpi(icons.creators,creatorPaid,creatorPending);
@@ -4058,6 +4059,12 @@ init();
 <style id="briev-evolucion-v4-layout">
 .monthly-panel #month-missing.month-undated-notice{padding:10px 12px;border-radius:9px;background:#f4f1f8;color:#514b70;line-height:1.6;font-size:11px}
 .dash-pay-kpi .dash-collection-part .num{font-variant-numeric:tabular-nums}
+</style>
+<style id="briev-kpi-privacy-default">
+#kpis .commission-privacy{position:relative}
+#kpis .commission-privacy > .commission-eye{position:absolute;top:10px;right:10px;z-index:5;display:grid;visibility:visible;opacity:1;place-items:center;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;pointer-events:auto;touch-action:manipulation}
+#kpis .dash-pay-kpi > .kpi-icon{min-height:28px;margin-right:48px}
+#kpis .dash-pay-kpi > .dash-collection-part{position:relative;z-index:0}
 </style>
 </body>
 </html>
