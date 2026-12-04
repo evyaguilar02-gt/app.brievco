@@ -545,7 +545,7 @@ table{font-variant-numeric:tabular-nums}th{background:#f4f2f9;color:#5c557c;font
     <section class="page on" id="page-dash">
       <div class="top"><div><div class="eyebrow">Briev Co. / Vista general</div><h1>Dashboard</h1></div><div class="top-actions"><button class="btn btn-grad new-campaign-btn" onclick="openCamp()">+ Nueva campaña</button></div></div>
       <div class="kpis" id="kpis"></div>
-<div class="wide-chart monthly-panel"><div class="chart-head"><div><h3>💵 Evolución Financiera</h3><p class="chart-note">Según fecha del acuerdo / contrato.</p></div><div class="month-toolbar"><div class="toggle" role="group" aria-label="Modo de evolución financiera"><button type="button" id="month-mode-income" class="on" aria-pressed="true" onclick="brievSetMonthMode('income')">Ingresos</button><button type="button" id="month-mode-cash" aria-pressed="false" onclick="brievSetMonthMode('cash')">Flujo de caja</button></div><span class="tag" id="month-total"></span></div></div><div class="month-scroll"><div class="wide-wrap" id="month-wrap"><canvas id="chMonth" role="img" aria-label="Evolución Financiera; todos los importes en el desglose debajo"></canvas></div></div><details class="month-details" id="month-details"><summary>Ver importes por mes</summary><div class="month-values" id="month-values"></div></details><p class="form-hint" id="month-missing"></p></div><div class="charts overview-row"><div class="chart-card distribution-card"><h3>📊 Por status</h3><p class="chart-note">Cantidad de campañas · porcentaje del total.</p><div id="dash-status"></div></div><div class="chart-card distribution-card"><h3>🏷️ Por industria</h3><p class="chart-note">Cantidad de campañas · porcentaje del total.</p><div id="dash-industry"></div></div><div class="chart-card distribution-card"><h3>💰 Estado de cobro</h3><p class="chart-note">Comisión de Briev · monto y porcentaje.</p><div id="collection"></div></div></div>
+<div class="wide-chart monthly-panel"><div class="chart-head"><div><h3>💵 Evolución Financiera</h3><p class="chart-note">Según fecha del acuerdo / contrato.</p></div><div class="month-toolbar"><div class="toggle" role="group" aria-label="Modo de evolución financiera"><button type="button" id="month-mode-income" class="on" aria-pressed="true" onclick="brievSetMonthMode('income')">Ingresos</button><button type="button" id="month-mode-cash" aria-pressed="false" onclick="brievSetMonthMode('cash')">Flujo de caja</button></div><span class="tag" id="month-total"></span></div></div><div class="month-scroll"><div class="wide-wrap" id="month-wrap"><canvas id="chMonth" role="img" aria-label="Evolución Financiera; todos los importes en el desglose debajo"></canvas></div></div><div id="month-focus-wrap" class="month-focus-wrap" hidden><label for="month-focus">Importes del mes</label><select id="month-focus"></select><div id="month-focus-values"></div></div><details class="month-details" id="month-details"><summary>Ver importes por mes</summary><div class="month-values" id="month-values"></div></details><p class="form-hint" id="month-missing"></p></div><div class="charts overview-row"><div class="chart-card distribution-card"><h3>📊 Por status</h3><p class="chart-note">Cantidad de campañas · porcentaje del total.</p><div id="dash-status"></div></div><div class="chart-card distribution-card"><h3>🏷️ Por industria</h3><p class="chart-note">Cantidad de campañas · porcentaje del total.</p><div id="dash-industry"></div></div><div class="chart-card distribution-card"><h3>💰 Estado de cobro</h3><p class="chart-note">Comisión de Briev · monto y porcentaje.</p><div id="collection"></div></div></div>
       <div class="alerts collection-followup"><h3>🗓️ Seguimiento de cobros</h3><div id="collectionFollowup"></div></div>
       <div class="alerts"><h3>⚠️ Derechos por vencer (próximos 30 días)</h3><div id="alertList"></div></div>
 <div class="dashboard-ranking"><div class="chart-card commission-panel commission-brand"><div class="rank-header"><div><div class="eyebrow">Distribución de ingresos</div><h3>Comisión por marca</h3><p class="chart-note">Industria y cobro por marca · importes de comisión de Briev, no de facturación. Cada estado indica cantidad de campañas e importe.</p></div><div class="rank-summary"><span>Comisión total</span><strong id="brand-total">$0.00</strong><small id="brand-contributors"></small></div></div><div class="rank-toolbar"><div class="rank-controls"><input id="brand-search" type="search" placeholder="Buscar marca…" aria-label="Buscar en Comisión por marca" oninput="drawRanking('brand')"><select id="brand-limit" aria-label="Cantidad de resultados" onchange="drawRanking('brand')"><option value="3">Top 3</option><option value="all">Ver todos</option></select></div><span class="rank-sort-label">Mayor comisión primero ↓</span></div><div id="brand-list" class="rank-list" role="table" aria-label="Comisión por marca"></div><div id="brand-foot" class="rank-foot" role="status"></div></div></div>
@@ -619,14 +619,14 @@ table{font-variant-numeric:tabular-nums}th{background:#f4f2f9;color:#5c557c;font
   <h3 id="camp-title">Nueva campaña</h3>
   <div class="campaign-edit-tabs" role="tablist" aria-label="Secciones de la campaña">
     <button type="button" id="camp-edit-tab-summary" class="on" role="tab" aria-selected="true" aria-controls="camp-edit-summary" onclick="switchCampaignEditTab('summary')">Resumen</button>
-    <button type="button" id="camp-edit-tab-deliveries" role="tab" aria-selected="false" aria-controls="camp-edit-deliveries" onclick="switchCampaignEditTab('deliveries')">Entregables</button>
     <button type="button" id="camp-edit-tab-finance" role="tab" aria-selected="false" aria-controls="camp-edit-finance" onclick="switchCampaignEditTab('finance')">Finanzas</button>
+    <button type="button" id="camp-edit-tab-deliveries" role="tab" aria-selected="false" aria-controls="camp-edit-deliveries" onclick="switchCampaignEditTab('deliveries')">Entregables</button>
   </div>
 
   <section class="campaign-edit-panel" id="camp-edit-summary" role="tabpanel" aria-labelledby="camp-edit-tab-summary">
     <div class="two">
-      <div class="field"><label for="c-marca">Marca</label><input id="c-marca" maxlength="200" placeholder="Remitly"></div>
-      <div class="field"><label for="c-nombre">Nombre de la campaña</label><input id="c-nombre" maxlength="200" placeholder="Lanzamiento remesas Q1"></div>
+      <div class="field"><label for="c-marca">Marca</label><input id="c-marca" maxlength="200" placeholder="Seleccionar o escribir" list="briev-brand-options" autocomplete="off"><datalist id="briev-brand-options"></datalist><select class="existing-picker" id="briev-brand-picker" aria-label="Seleccionar marca existente"><option value="">Marcas guardadas</option></select></div>
+      <div class="field"><label for="c-nombre">Nombre de la campaña</label><input id="c-nombre" maxlength="200" placeholder="Seleccionar o escribir" list="briev-campaign-options" autocomplete="off"><datalist id="briev-campaign-options"></datalist><select class="existing-picker" id="briev-campaign-picker" aria-label="Seleccionar nombre existente"><option value="">Campañas guardadas</option></select></div>
     </div>
     <div class="two">
       <div class="field"><label for="c-creador">Creador</label><select id="c-creador" onchange="toggleOtherCreator()"></select></div>
@@ -638,13 +638,6 @@ table{font-variant-numeric:tabular-nums}th{background:#f4f2f9;color:#5c557c;font
       <div class="field"><label for="c-titular">Titular (¿a quién ingresa?)</label><select id="c-titular"><option>Agencia</option><option>Propia</option></select></div>
       <div class="field"><label for="c-ciclo">Ciclo</label><select id="c-ciclo"></select><p id="c-cycle-help" class="form-hint" hidden>Prospecto y Negociación son oportunidades: todavía no tienen ciclo y no cuentan como campañas activas ni como ingresos.</p></div>
     </div>
-    <div class="field"><label for="c-finance-mode">¿Cómo definir tu comisión?</label><select id="c-finance-mode" onchange="cCalc()"><option value="pago">Pago acordado al creador</option><option value="porcentaje">Porcentaje del total</option></select><p class="form-hint">El monto recibido no cambia. En pago acordado, tu comisión es la diferencia; el porcentaje es solo una referencia.</p></div>
-    <div class="two">
-      <div class="field"><label for="c-monto">Monto acordado con la marca ($)</label><input id="c-monto" type="number" required min="0" step="0.01" max="9999999999.99" oninput="cCalc(true)" placeholder="3500"></div>
-      <div class="field" id="finance-pct-field" hidden><label for="c-com-pct">Comisión sobre el total (%)</label><input id="c-com-pct" type="number" min="0" max="100" step="0.01" oninput="cCalc(true)" placeholder="20"></div>
-      <div class="field" id="finance-pay-field"><label for="c-pago">Pago acordado al creador ($)</label><input id="c-pago" type="number" min="0" max="9999999999.99" step="0.01" oninput="cCalc(true)" placeholder="2750"><p class="form-hint">Escribe el importe real que le pagarás, sin sumar la comisión de Briev.</p></div>
-    </div>
-    <div class="calc"><span class="l" id="c-com-l">Tu comisión</span><span class="v" id="c-com">$0.00</span></div><p class="calc-pay" id="c-payment-preview"></p>
     <div class="two">
       <div class="field"><label for="c-pauta">Pauta (días)</label><input id="c-pauta" type="number" min="0" step="1" max="36500" placeholder="0"></div>
       <div class="field"><label for="c-excl">Exclusividad (días)</label><input id="c-excl" type="number" min="0" step="1" max="36500" placeholder="0"></div>
@@ -656,8 +649,8 @@ table{font-variant-numeric:tabular-nums}th{background:#f4f2f9;color:#5c557c;font
     <div class="field"><label for="c-inicio-acuerdo">Inicio del acuerdo / contrato</label><input id="c-inicio-acuerdo" type="date"></div>
     <input id="c-inicio-campana" type="hidden" aria-hidden="true">
 
-    <section class="delivery-editor summary-documents" aria-labelledby="docs-title">
-      <div class="delivery-head"><h4 id="docs-title">📎 Brief y documentos</h4></div>
+    <details class="delivery-editor summary-documents" aria-labelledby="docs-title" id="campaign-documents-fold">
+      <summary id="docs-title">📎 Brief y documentos <span class="doc-fold-count" id="campaign-doc-count"></span></summary>
       <p class="form-hint">Agrega el brief como link o archivo y adjunta contratos u otros documentos. Hasta 6 MB por archivo.</p>
       <div class="two">
         <div class="field"><label for="c-brief-tipo">Brief — ¿link o archivo?</label><select id="c-brief-tipo" onchange="toggleBriefSource(true)"><option value="">Sin adjuntar</option><option value="link">🔗 Link</option><option value="archivo">📄 Archivo</option></select></div>
@@ -667,7 +660,7 @@ table{font-variant-numeric:tabular-nums}th{background:#f4f2f9;color:#5c557c;font
       <div class="delivery-head" style="margin-top:18px"><h4>📁 Documentos (contrato, brief, etc.)</h4><button type="button" class="btn btn-ghost" id="doc-add" onclick="addDocumentField()">＋ Agregar documento</button></div>
       <div id="doc-rows"></div>
       <p id="doc-empty" class="form-hint">Todavía no hay documentos adjuntos.</p>
-    </section>
+    </details>
   </section>
 
   <section class="campaign-edit-panel" id="camp-edit-deliveries" role="tabpanel" aria-labelledby="camp-edit-tab-deliveries" hidden>
@@ -675,6 +668,15 @@ table{font-variant-numeric:tabular-nums}th{background:#f4f2f9;color:#5c557c;font
   </section>
 
   <section class="campaign-edit-panel" id="camp-edit-finance" role="tabpanel" aria-labelledby="camp-edit-tab-finance" hidden>
+    <section class="campaign-amount-editor" aria-label="Montos de la campaña">
+    <div class="field"><label for="c-finance-mode">¿Cómo definir tu comisión?</label><select id="c-finance-mode" onchange="cCalc()"><option value="pago">Pago acordado al creador</option><option value="porcentaje">Porcentaje del total</option></select><p class="form-hint">El monto recibido no cambia. En pago acordado, tu comisión es la diferencia; el porcentaje es solo una referencia.</p></div>
+    <div class="two">
+      <div class="field"><label for="c-monto">Monto acordado con la marca ($)</label><input id="c-monto" type="number" required min="0" step="0.01" max="9999999999.99" oninput="cCalc(true)" placeholder="3500"></div>
+      <div class="field" id="finance-pct-field" hidden><label for="c-com-pct">Comisión sobre el total (%)</label><input id="c-com-pct" type="number" min="0" max="100" step="0.01" oninput="cCalc(true)" placeholder="20"></div>
+      <div class="field" id="finance-pay-field"><label for="c-pago">Pago acordado al creador ($)</label><input id="c-pago" type="number" min="0" max="9999999999.99" step="0.01" oninput="cCalc(true)" placeholder="2750"><p class="form-hint">Escribe el importe real que le pagarás, sin sumar la comisión de Briev.</p></div>
+    </div>
+    <div class="calc"><span class="l" id="c-com-l">Tu comisión</span><span class="v" id="c-com">$0.00</span></div><p class="calc-pay" id="c-payment-preview"></p>
+    </section>
     <section class="tracking-finance-editor" aria-labelledby="tracking-finance-title">
       <div class="delivery-head"><h4 id="tracking-finance-title">🗓️ Cobros y pagos</h4></div>
       <p class="form-hint">La última publicación o la fecha base elegida se usa para calcular automáticamente cada vencimiento.</p>
@@ -685,7 +687,7 @@ table{font-variant-numeric:tabular-nums}th{background:#f4f2f9;color:#5c557c;font
       <div class="field" id="c-fecha-base-cobro-field"><label for="c-fecha-base-cobro" id="c-fecha-base-cobro-label">Fecha base</label><input id="c-fecha-base-cobro" type="date"></div>
       <div class="field"><label for="c-forma-cobro">Forma de cobro</label><select id="c-forma-cobro" onchange="toggleInstallmentMode(true)"><option value="unico">Pago único</option><option value="fraccionado">Pago fraccionado</option></select></div>
       <div class="two" id="c-pago-unico-fields">
-        <div class="field" id="c-diaspago-field"><label for="c-diaspago">Días de pago</label><input id="c-diaspago" type="number" min="0" step="1" max="36500" placeholder="30"></div>
+        <div class="field" id="c-diaspago-field"><label for="c-diaspago">Días de crédito</label><input id="c-diaspago" type="number" min="0" step="1" max="36500" placeholder="30"></div>
         <div class="field" id="c-cobro-field"><label for="c-cobro">Estado de cobro</label><select id="c-cobro"></select></div>
       </div>
       <div class="field" id="c-fecha-cobro-field"><label for="c-fecha-cobro" id="c-fecha-cobro-label">Fecha estimada de cobro</label><input id="c-fecha-cobro" type="date" readonly><p class="form-hint">Se calcula automáticamente y no cambia el estado por sí sola.</p></div>
@@ -787,7 +789,7 @@ function cents(v){
   return negative?-result:result;
 }
 const roundMoney=v=>cents(v)/100;
-const money=n=>'$'+(cents(n)/100).toLocaleString('es-GT',{minimumFractionDigits:2,maximumFractionDigits:2});
+const money=n=>{const v=cents(n);return '$'+(v/100).toLocaleString('es-GT',{minimumFractionDigits:v%100===0?0:2,maximumFractionDigits:2});};
 const fmtPct=n=>(Number(n)||0).toLocaleString('es-GT',{minimumFractionDigits:0,maximumFractionDigits:2});
 const percent=(part,total)=>total>0?(part/total*100):0;
 const pct=(part,total)=>percent(part,total).toLocaleString('es-GT',{minimumFractionDigits:1,maximumFractionDigits:1})+'%';
@@ -928,7 +930,7 @@ function clearSession(){
   Object.values(charts).forEach(c=>c?.destroy?.());charts={};
   document.querySelectorAll('.overlay.on').forEach(o=>o.classList.remove('on'));
   g('app').hidden=true;g('app').inert=false;g('auth-screen').hidden=false;
-  ['kpis','camp-cards','camp-rows','cre-grid','cre-rows','top3list','ciclo-mini','alertList','collectionFollowup','month-values','month-total','month-missing','det-body','collection','dash-status','dash-industry','summary-status','summary-industry','brand-list','creator-list','brand-total','creator-total','brand-contributors','creator-contributors','brand-foot','creator-foot','import-preview','delivery-summary','r-legacy-rate','c-payment-preview'].forEach(id=>g(id)?.replaceChildren());
+  ['kpis','camp-cards','camp-rows','cre-grid','cre-rows','top3list','ciclo-mini','alertList','collectionFollowup','month-values','month-total','month-missing','month-focus','month-focus-values','briev-brand-options','briev-campaign-options','briev-brand-picker','briev-campaign-picker','campaign-doc-count','det-body','collection','dash-status','dash-industry','summary-status','summary-industry','brand-list','creator-list','brand-total','creator-total','brand-contributors','creator-contributors','brand-foot','creator-foot','import-preview','delivery-summary','r-legacy-rate','c-payment-preview'].forEach(id=>g(id)?.replaceChildren());
   g('month-details').open=false;
   document.querySelectorAll('.modal input, .modal textarea').forEach(el=>el.value='');
   g('login-password').value='';g('auth-diagnostic').textContent='';g('toast').textContent='';setView('cards');
@@ -2434,6 +2436,7 @@ init();
         collectionKpi('cyan',icons.collection,cashPaid,cashPending,`Agencia ${money(cashPaidAgency)}<br>Personal ${money(cashPaidPersonal)}`,`Agencia ${money(roundMoney(amountAgency-cashPaidAgency))}<br>Personal ${money(roundMoney(amountPersonal-cashPaidPersonal))}`)+
         creatorPayKpi(icons.creators,creatorPaid,creatorPending,'Solo campañas de Agencia');
     }
+    if(brievContext!=='creator'){const order=[kp.querySelector('.hero'),kp.querySelector('.dash-collection-kpi:not(.dash-pay-kpi)'),kp.querySelector('.dash-pay-kpi'),kp.querySelector('.commission-privacy:not(.dash-pay-kpi)'),kp.querySelector('.sky')];order.filter(Boolean).forEach(el=>kp.appendChild(el));}
     drawCharts();
     renderCollectionFollowup(list);
     renderAlerts(list);
@@ -2522,6 +2525,7 @@ init();
     }else if(collectNote) collectNote.textContent='Cobros de Agencia · monto total recibido de las marcas, incluyendo cuotas parciales.';
 
     if(general) annotateGeneral(list);
+    else {const noteText=creator?'Personal':'Agencia';const sn=g('dash-status')?.closest('.chart-card')?.querySelector('.chart-note'),inn=g('dash-industry')?.closest('.chart-card')?.querySelector('.chart-note');if(sn)sn.textContent=`${list.length} campañas · ${noteText}.`;if(inn)inn.textContent=`Industrias de ${noteText} · ${list.length} campañas.`;}
 
     configureBrandPanel(brievContext);
     drawIncomeBrands(brievContext);
@@ -2560,7 +2564,7 @@ init();
     const heading=`<div class="rank-grid-head income-brand-head brand-v2-head" role="row"><span>#</span><span>Marca / industria</span><span>Campañas</span><span>Cobrado / por cobrar</span><span>${extraLabel}</span><span>Total acordado</span></div>`;
     g('brand-list').innerHTML=visible.length?heading+visible.map(r=>{
       const collection=`<div class="rank-collection" role="cell"><div class="rank-payment"><span class="payment-state paid">Cobrado</span><span class="payment-amount">${money(r.paid)}</span></div><div class="rank-payment"><span class="payment-state pending">Por cobrar</span><span class="payment-amount">${money(r.pending)}</span></div></div>`;
-      const breakdown=mode==='general'?`<span class="brand-breakdown"><span>Agencia <b>${money(r.agency)}</b></span><span>Personal <b>${money(r.personal)}</b></span></span>`:mode==='agency'?`<span class="brand-breakdown"><span>Comisión Briev <b>${money(r.commission)}</b></span></span>`:`<span class="brand-breakdown"><span>Canje <b>${money(r.barter)}</b></span></span>`;
+      const breakdown=mode==='general'?`<span class="brand-breakdown"><span>Agencia <b>${money(r.agency)}</b></span><span>Personal <b>${money(r.personal)}</b></span></span>`:mode==='agency'?`<span class="brand-breakdown"><span>Comisión Briev <b>${commissionHidden?'••••••':money(r.commission)}</b></span></span>`:`<span class="brand-breakdown"><span>Canje <b>${money(r.barter)}</b></span></span>`;
       return `<div class="brand-income-row brand-v2-row" role="row"><span class="rank-place" role="cell">${all.indexOf(r)+1}</span><div class="rank-identity" role="cell"><span class="rank-avatar" aria-hidden="true">${esc(initials(r.label))}</span><div class="rank-name-block"><span class="rank-entity">${esc(r.label)}</span><span class="rank-industries">${r.industries.map(name=>`<span>${esc(name)}</span>`).join('')}</span></div></div><div class="rank-count" role="cell"><b>${r.count}</b><span class="rank-mobile-label"> campaña${r.count===1?'':'s'}</span></div>${collection}${breakdown}<span class="brand-money-main"><small>Total acordado</small><strong>${money(r.total)}</strong></span></div>`;
     }).join(''):'<div class="empty">Sin resultados.</div>';
     g('brand-foot').textContent=`${visible.length} de ${matches.length} marcas · Total visible ${money(sum(visible,r=>r.total))} (${pct(sum(visible,r=>r.total),totalMoney)} del total) · Cobrado ${money(sum(visible,r=>r.paid))} · Por cobrar ${money(sum(visible,r=>r.pending))}.`;
@@ -2631,34 +2635,44 @@ init();
     const mode=brievMonthMode,creator=brievContext==='creator',general=brievContext==='general',cashMode=mode==='cash';
     const {byMonth,missing}=financeMonthModel(scope(),mode,brievContext);
     const months=[...byMonth.keys()].sort();
+    // Keep zero months between real movements; never invent dates for undated amounts.
+    if(months.length>1){const first=months[0],last=months.at(-1);const date=new Date(first+'-01T12:00:00Z');const span=(Number(last.slice(0,4))-Number(first.slice(0,4)))*12+Number(last.slice(5))-Number(first.slice(5));if(span<=240){months.length=0;for(let i=0;i<=span;i++){months.push(date.toISOString().slice(0,7));date.setUTCMonth(date.getUTCMonth()+1);}}}
+    const hideMargin=!creator&&commissionHidden,hidePay=!creator&&creatorPaymentsHidden;
     const title=document.querySelector('.monthly-panel h3'),note=document.querySelector('.monthly-panel .chart-note');
     title.textContent='💵 Evolución Financiera';
-    note.textContent=(cashMode?'Según fechas reales de cobro y pago. No incluye canjes ni vencimientos estimados.':creator?'Según fecha del acuerdo / contrato. Ingreso monetario y valor de canjes.':general?'Según fecha del acuerdo / contrato. Incluye Agencia y Personal, sin canjes.':'Según fecha del acuerdo / contrato. No representa la fecha de cobro.')+' Solo meses con movimiento.';
+    note.textContent=(cashMode?'Según fechas reales de cobro y pago. No incluye canjes ni vencimientos estimados.':creator?'Según fecha del acuerdo / contrato. Ingreso monetario y valor de canjes.':general?'Según fecha del acuerdo / contrato. Incluye Agencia y Personal, sin canjes.':'Según fecha del acuerdo / contrato. No representa la fecha de cobro.')+' Desde el primer hasta el último mes con movimiento.';
     for(const [id,active] of [['month-mode-income',!cashMode],['month-mode-cash',cashMode]]){const btn=g(id);btn.classList.toggle('on',active);btn.setAttribute('aria-pressed',String(active));}
     const primary=cashMode?(creator?'received':'net'):creator?'value':'total';
     const primaryLabel=cashMode?(creator?'Cobrado':'Flujo neto'):creator?'Valor total de colaboraciones':'Ingresos totales';
     const datedTotal=[...byMonth.values()].reduce((n,r)=>n+r[primary],0);
     const undatedTotal=cashMode?(creator?missing.received:missing.received-missing.paid):missing.income;
-    g('month-total').textContent=`${primaryLabel}: ${money((datedTotal+undatedTotal)/100)}`;
-    if(cashMode&&(missing.received||missing.paid))g('month-total').title=`Con fecha real: ${money(datedTotal/100)}. Incluye importes sin fecha en el total, no en la línea.`;else g('month-total').removeAttribute('title');
-    const detailRows=r=>cashMode?(creator?[['Cobrado',r.received]]:[['Cobrado',r.received],['Pagado a creadores',r.paid],...(general?[['Cobrado Agencia',r.agencyReceived],['Cobrado Personal',r.personalReceived]]:[])]):creator?[['Ingreso monetario',r.personal],['Valor de canjes',r.barter]]:general?[['Margen bruto',r.combined],['Agencia',r.agency],['Personal',r.personal],['Comisión Briev',r.commission]]:[['Comisión Briev',r.commission]];
+    g('month-total').textContent=`${primaryLabel}: ${cashMode&&hidePay?'••••••':money((datedTotal+undatedTotal)/100)}`;
+    if(cashMode&&!hidePay&&(missing.received||missing.paid))g('month-total').title=`Con fecha real: ${money(datedTotal/100)}. Incluye importes sin fecha en el total, no en la línea.`;else g('month-total').removeAttribute('title');
+    const detailRowsRaw=r=>cashMode?(creator?[['Cobrado',r.received]]:[['Cobrado',r.received],['Pagado a creadores',r.paid],...(general?[['Cobrado Agencia',r.agencyReceived],['Cobrado Personal',r.personalReceived]]:[])]):creator?[['Ingreso monetario',r.personal],['Valor de canjes',r.barter]]:general?[['Margen bruto',r.combined],['Agencia',r.agency],['Personal',r.personal],['Comisión Briev',r.commission]]:[['Comisión Briev',r.commission]];
+    const detailRows=r=>detailRowsRaw(r).filter(([label])=>!(hidePay&&label==='Pagado a creadores')&&!(hideMargin&&['Margen bruto','Comisión Briev'].includes(label)));
     g('month-values').innerHTML=months.length?months.map(k=>{
       const r=byMonth.get(k)||financeMonthBlank();
       const sub=detailRows(r).map(([label,value])=>`<span>${label} ${money(value/100)}</span>`).join('');
-      return `<div class="month-chip"><span>${mesLargo(k+'-01')}</span><strong>${money(r[primary]/100)}</strong><small class="month-breakdown">${sub}</small></div>`;
+      return `<div class="month-chip"><span>${mesLargo(k+'-01')}</span><strong>${cashMode&&hidePay?'••••••':money(r[primary]/100)}</strong><small class="month-breakdown">${sub}</small></div>`;
     }).join(''):`<p class="form-hint">${cashMode?'No hay movimientos con fecha real registrada para graficar. Consulta los importes sin fecha.':'Agrega campañas con fecha de acuerdo para ver la evolución mensual.'}</p>`;
     const missingNotes=[];
     if(missing.income)missingNotes.push(`${money(missing.income/100)} sin fecha de acuerdo / contrato`);
     if(missing.received)missingNotes.push(`Cobrado sin fecha real: ${money(missing.received/100)}`);
-    if(missing.paid)missingNotes.push(`Pagado a creadores sin fecha real: ${money(missing.paid/100)}`);
+    if(missing.paid)missingNotes.push(`Pagado a creadores sin fecha real: ${hidePay?'••••••':money(missing.paid/100)}`);
     g('month-missing').textContent=missingNotes.length?missingNotes.join(' · ')+' · Incluidos en el total y los KPI, no asignados a un mes. Completa las fechas reales en Finanzas para verlos en la gráfica.':'';
     g('month-missing').classList.toggle('month-undated-notice',missingNotes.length>0);
-    charts.month?.destroy();delete charts.month;g('month-wrap').style.width='100%';
+    charts.month?.destroy();delete charts.month;g('month-wrap').style.width='100%';g('month-focus-wrap').hidden=true;
     if(typeof Chart==='undefined'||!months.length){g('month-wrap').hidden=true;return;}
     g('month-wrap').hidden=false;
-    const series=(label,key,color,more={})=>({label,data:months.map(k=>(byMonth.get(k)?.[key]||0)/100),borderColor:color,backgroundColor:color+'12',fill:false,tension:.25,pointBackgroundColor:color,pointRadius:3,borderWidth:2.5,...more});
-    const datasets=cashMode?(creator?[series('Cobrado','received','#5ec4e6')]:[series('Cobrado','received','#5ec4e6'),series('Pagado a creadores','paid','#b677b1'),series('Flujo neto','net','#26224f',{borderWidth:3})]):creator?[series('Valor total de colaboraciones','value','#26224f',{borderWidth:3}),series('Ingreso monetario','personal','#b677b1'),series('Valor de canjes','barter','#5ec4e6')]:general?[series('Ingresos totales','total','#26224f',{borderWidth:3}),series('Margen bruto','combined','#b677b1')]:[series('Ingresos totales','total','#26224f'),series('Comisión Briev','commission','#b677b1')];
-    charts.month=new Chart(g('chMonth'),{type:'line',plugins:[monthPointLabels],data:{labels:months.map(k=>mesCorto(k+'-01')),datasets},options:{responsive:true,maintainAspectRatio:false,animation:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:true,position:'bottom',labels:{font:{family:'Poppins',size:10},boxWidth:10,color:'#696583'}},tooltip:{callbacks:{label:ctx=>`${ctx.dataset.label}: ${money(ctx.parsed.y)}`,afterBody:items=>{if(!general||!items.length)return [];const r=byMonth.get(months[items[0].dataIndex])||financeMonthBlank();return cashMode?[`Cobrado Agencia: ${money(r.agencyReceived/100)}`,`Cobrado Personal: ${money(r.personalReceived/100)}`]:[`Agencia: ${money(r.agency/100)}`,`Personal: ${money(r.personal/100)}`,`Comisión Briev: ${money(r.commission/100)}`];}}}},scales:{x:{grid:{display:false},ticks:{autoSkip:true,maxTicksLimit:8,maxRotation:0,color:'#696583',font:{family:'Poppins',size:11}}},y:{beginAtZero:true,grid:{color:'#f0eef7'},ticks:{maxTicksLimit:5,callback:v=>money(v),font:{family:'Poppins',size:11},color:'#696583'}}}}});
+    const gradient=color=>context=>{const {chart}=context;if(!chart.chartArea)return color+'20';const g=chart.ctx.createLinearGradient(0,chart.chartArea.top,0,chart.chartArea.bottom);g.addColorStop(0,color+'45');g.addColorStop(1,color+'03');return g;};
+    const series=(label,key,color,more={})=>({label,data:months.map(k=>(byMonth.get(k)?.[key]||0)/100),borderColor:color,backgroundColor:gradient(color),fill:'origin',tension:0,pointBackgroundColor:color,pointRadius:3,borderWidth:2.3,...more});
+    const bar=(label,key,color)=>series(label,key,color,{type:'bar',backgroundColor:color+'C9',fill:false,borderWidth:0,borderRadius:5,maxBarThickness:48,order:2});
+    const datasets=cashMode?(creator||hidePay?[bar('Cobrado','received','#5ec4e6')]:[bar('Cobrado','received','#5ec4e6'),bar('Pagado a creadores','paid','#b677b1'),series('Flujo neto','net','#26224f',{type:'line',fill:false,backgroundColor:'#26224f',borderWidth:2.7,order:1})]):creator?[series('Valor total de colaboraciones','value','#26224f'),series('Ingreso monetario','personal','#b677b1'),series('Valor de canjes','barter','#5ec4e6')]:[series('Ingresos totales','total','#26224f'),...(!hideMargin?[general?series('Margen bruto','combined','#b677b1'):series('Comisión Briev','commission','#b677b1')]:[])];
+    if((cashMode&&hidePay)||(!cashMode&&hideMargin))note.textContent+=' · Importes sensibles ocultos con el ojo del dashboard.';
+    const labelsPlugin={id:'brievSafeMonthLabels',afterDatasetsDraw(chart){if(chart.width<540)return;const {ctx,chartArea}=chart;const ix=cashMode?datasets.findIndex(d=>d.label==='Flujo neto'):0;if(ix<0)return;const points=chart.getDatasetMeta(ix).data;ctx.save();ctx.font='500 11px Poppins, sans-serif';ctx.fillStyle='#514b70';ctx.textAlign='center';ctx.textBaseline='bottom';let right=-Infinity;points.forEach((p,i)=>{const val=datasets[ix].data[i];if(!val||p.skip)return;const label=money(val),w=ctx.measureText(label).width/2,x=Math.max(chartArea.left+w,Math.min(chartArea.right-w,p.x)),y=Math.max(chartArea.top+12,p.y-8);if(x-w<right+8)return;ctx.fillText(label,x,y);right=x+w;});ctx.restore();}};
+    charts.month=new Chart(g('chMonth'),{type:cashMode?'bar':'line',plugins:[labelsPlugin],data:{labels:months.map(k=>mesCorto(k+'-01')),datasets},options:{responsive:true,maintainAspectRatio:false,animation:false,interaction:{mode:'index',intersect:false},onClick:(_,els)=>{if(els.length){const sel=g('month-focus');if(sel){sel.value=months[els[0].index];sel.dispatchEvent(new Event('change'));}}},plugins:{legend:{display:true,position:'bottom',labels:{font:{family:'Poppins',size:10},boxWidth:10,color:'#696583'},onClick:()=>{}},tooltip:{callbacks:{label:ctx=>`${ctx.dataset.label}: ${money(ctx.parsed.y)}`,afterBody:items=>{if(!general||!items.length)return [];const r=byMonth.get(months[items[0].dataIndex])||financeMonthBlank();return cashMode?[`Cobrado Agencia: ${money(r.agencyReceived/100)}`,`Cobrado Personal: ${money(r.personalReceived/100)}`]:[`Agencia: ${money(r.agency/100)}`,`Personal: ${money(r.personal/100)}`,...(!hideMargin?[`Comisión Briev: ${money(r.commission/100)}`]:[])];}}}},scales:{x:{grid:{display:false},ticks:{autoSkip:true,maxTicksLimit:8,maxRotation:0,color:'#696583',font:{family:'Poppins',size:11}}},y:{beginAtZero:true,grid:{color:c=>c.tick.value===0?'#aaa4bd':'#f0eef7'},ticks:{maxTicksLimit:5,callback:v=>Math.abs(v)>=1000?'$'+(v/1000).toLocaleString('es-GT',{maximumFractionDigits:1})+'k':money(v),font:{family:'Poppins',size:11},color:'#696583'}}}}});
+    const sel=g('month-focus'),focus=g('month-focus-values');if(sel&&focus){const old=sel.value;sel.replaceChildren(...months.map(k=>new Option(mesLargo(k+'-01'),k)));sel.value=months.includes(old)?old:months.at(-1);const show=()=>{const r=byMonth.get(sel.value)||financeMonthBlank();focus.innerHTML=datasets.map(d=>`<div><small>${esc(d.label)}</small><b>${money(d.data[months.indexOf(sel.value)]||0)}</b></div>`).join('');};sel.onchange=show;show();g('month-focus-wrap').hidden=false;}
+
   };
 
   function campaignIndices(){
@@ -2925,6 +2939,7 @@ init();
       if(panel?.id==='camp-edit-deliveries')switchCampaignEditTab('deliveries');
       else if(panel?.id==='camp-edit-finance')switchCampaignEditTab('finance');
       else switchCampaignEditTab('summary');
+      const fold=el.closest('details');if(fold)fold.open=true;
       el.reportValidity();const field=el.closest('.field')?.querySelector('label')?.textContent||el.id;throw new Error('Revisa el campo '+field+': '+el.validationMessage);
     }
   };
@@ -3338,7 +3353,7 @@ init();
             <div class="fin-block"><div class="fin-label">Pago creador</div><div class="fin-value">${money(c.pago)}</div></div><div class="fin-block briev">
               <div class="fin-label">Comisión Briev</div>
               <div class="fin-value">${money(comOf(c))}</div>
-              <div class="fin-note">${fmtPct(c.comPct)}% del monto total</div>
+              <div class="fin-note">${fmtPct(c.comPct)}%</div>
             </div>
           </div>`;
         }
@@ -3477,9 +3492,10 @@ init();
   function v3AttachmentRows(c,i){
     const brief=c?.extras?.brief_v1||{},docs=Array.isArray(c?.extras?.documentos_v1)?c.extras.documentos_v1:[];
     let out='';
-    if(brief.tipo==='link'&&brief.link)out+=`<div class="det-row"><span class="k">Brief</span><span class="v"><a href="${v3Esc(brief.link)}" target="_blank" rel="noopener">Abrir link ↗</a></span></div>`;
-    else if(brief.tipo==='archivo'&&brief.archivo)out+=`<div class="det-row"><span class="k">Brief</span><span class="v">${v3Esc(brief.archivo.nombre)} · <button class="attach-btn" onclick="viewCampAttachment(${i},'brief',-1)">Ver</button></span></div>`;
-    if(docs.length)out+=`<div class="det-row"><span class="k">Documentos</span><span class="v">${docs.map((d,idx)=>`${v3Esc(d.etiqueta||d.nombre)} <button class="attach-btn" onclick="viewCampAttachment(${i},'doc',${idx})">Ver</button>`).join('<br>')}</span></div>`;
+    if(brief.tipo==='link'&&brief.link&&/^https?:\/\//i.test(String(brief.link).trim()))out+=`<div class="det-row"><span class="k">Adjunto del brief</span><span class="v"><a href="${v3Esc(brief.link)}" target="_blank" rel="noopener">Abrir link ↗</a></span></div>`;
+    else if(brief.tipo==='link'&&brief.link)out+=v3InfoRow('Adjunto del brief','Enlace no habilitado · usa HTTP o HTTPS');
+    else if(brief.tipo==='archivo'&&brief.archivo)out+=`<div class="det-row"><span class="k">Adjunto del brief</span><span class="v">${v3Esc(brief.archivo.nombre)} · <button class="attach-btn" onclick="viewCampAttachment(${i},'brief',-1)">Ver</button></span></div>`;
+    if(docs.length)out+=`<details class="compact-docs"><summary>Documentos · ${docs.length}</summary><div class="compact-doc-list">${docs.map((d,idx)=>`${v3Esc(d.etiqueta||d.nombre)} <button class="attach-btn" onclick="viewCampAttachment(${i},'doc',${idx})">Ver</button>`).join('<br>')}</div></details>`;
     return out;
   }
   function v3BadgeRow(c){
@@ -3488,7 +3504,7 @@ init();
     return `<div class="detail-badges approved-detail-badges"><span class="badge-tit ${personal?'t-pr':'t-ag'}">${personal?'✨ Personal':'🏢 Agencia'}</span><span class="cycle-pill">${cycle}</span>${personal?`<span class="collab-pill">${m.tipo==='Pagada'?'💵 Pago':m.tipo==='Canje'?'🎁 Canje':'💵 + 🎁 Mixta'}</span>`:''}</div>`;
   }
   function v3DetailHeader(c,i,tab){
-    return `<div class="det-head approved-detail-head"><div><div class="m">${v3Esc(c.marca)}</div><div class="c">${v3Esc(c.nombre||'—')} · ${indTag(c.industria||'Otro')}</div></div><div class="compact-corner">${v3BadgeRow(c)}<div class="approved-detail-actions"><button class="ico" aria-label="Editar campaña" onclick="fromDetailEdit(${i})">✏️</button><details class="compact-menu"><summary class="ico" aria-label="Más opciones">⋯</summary><button class="ico danger" onclick="delCamp(${i})">Eliminar</button></details></div></div></div><div class="detail-tabs"><button class="${tab==='summary'?'on':''}" onclick="showCampaignDetailTab(${i},'summary')">Resumen</button><button class="${tab==='deliveries'?'on':''}" onclick="showCampaignDetailTab(${i},'deliveries')">Entregables</button><button class="${tab==='finance'?'on':''}" onclick="showCampaignDetailTab(${i},'finance')">Finanzas</button></div>`;
+    return `<div class="det-head approved-detail-head"><div><div class="m">${v3Esc(c.marca)}</div><div class="c">${v3Esc(c.nombre||'—')} · ${indTag(c.industria||'Otro')}</div></div><div class="compact-corner">${v3BadgeRow(c)}<div class="approved-detail-actions"><button class="ico" aria-label="Editar campaña" onclick="fromDetailEdit(${i})">✏️</button><details class="compact-menu"><summary class="ico" aria-label="Más opciones">⋯</summary><button class="ico danger" onclick="delCamp(${i})">Eliminar</button></details></div></div></div><div class="detail-tabs"><button class="${tab==='summary'?'on':''}" onclick="showCampaignDetailTab(${i},'summary')">Resumen</button><button class="${tab==='finance'?'on':''}" onclick="showCampaignDetailTab(${i},'finance')">Finanzas</button><button class="${tab==='deliveries'?'on':''}" onclick="showCampaignDetailTab(${i},'deliveries')">Entregables</button></div>`;
   }
   function v3SummaryTab(c,i){
     const personal=v3Personal(c),m=v3PersonalMeta(c),last=v3LastPublication(c);
@@ -3502,11 +3518,10 @@ init();
         <div class="det-row"><span class="k">Valor de canje</span><span class="v">${money(v3Barter(c))}</span></div>
         ${m.tipo!=='Pagada'?`<div class="det-row"><span class="k">Producto / servicio</span><span class="v">${v3Esc(m.canjeDescripcion||'—')} · ${m.canjeRecibido==='si'?'✅ Recibido':'⏳ Pendiente'}</span></div>`:''}
         <div class="det-row"><span class="k">Entregables</span><span class="v">${v3Esc(c.entregables||'—')}</span></div>
-        <div class="det-row"><span class="k">Derechos de pauta</span><span class="v">${yn(c.pauta)}</span></div>
+        <div class="compact-summary-grid"><div class="det-row"><span class="k">Derechos de pauta</span><span class="v">${yn(c.pauta)}</span></div>
         <div class="det-row"><span class="k">Exclusividad</span><span class="v">${yn(c.excl)}</span></div>
         <div class="det-row"><span class="k">Inicio del acuerdo / contrato</span><span class="v">${fecha(c.inicioAcuerdo)}</span></div>
-        <div class="det-row"><span class="k">Última publicación</span><span class="v">${fecha(last)}</span></div>
-        <div class="det-row"><span class="k">Ciclo</span><span class="v">${window.brievIsPipeline?.(c)?'○ Oportunidad':`${em(CICLOS,c.ciclo||'Activa')} ${v3Esc(c.ciclo||'Activa')}`}</span></div>
+        <div class="det-row"><span class="k">Última publicación</span><span class="v">${fecha(last)}</span></div></div>
         <div class="det-row"><span class="k">Status</span><span class="v">${status}</span></div>
         ${v3Cash(c)>0?`<div class="det-row"><span class="k">Estado de cobro</span><span class="v">${collection}</span></div>`:''}
         <div class="det-row"><span class="k">Brief</span><span class="v">${c.brief==='si'?'✅ Recibido':'❌ No recibido'}</span></div>
@@ -3516,11 +3531,10 @@ init();
       <div class="det-row"><span class="k">Creador</span><span class="v">👤 ${v3Esc(creatorName(c))}</span></div>
 
       <div class="det-row"><span class="k">Entregables</span><span class="v">${v3Esc(c.entregables||'—')}</span></div>
-      <div class="det-row"><span class="k">Derechos de pauta</span><span class="v">${yn(c.pauta)}</span></div>
+      <div class="compact-summary-grid"><div class="det-row"><span class="k">Derechos de pauta</span><span class="v">${yn(c.pauta)}</span></div>
       <div class="det-row"><span class="k">Exclusividad</span><span class="v">${yn(c.excl)}</span></div>
       <div class="det-row"><span class="k">Inicio del acuerdo / contrato</span><span class="v">${fecha(c.inicioAcuerdo)}</span></div>
-      <div class="det-row"><span class="k">Última publicación</span><span class="v">${fecha(last)}</span></div>
-      <div class="det-row"><span class="k">Ciclo</span><span class="v">${window.brievIsPipeline?.(c)?'○ Oportunidad':`${em(CICLOS,c.ciclo||'Activa')} ${v3Esc(c.ciclo||'Activa')}`}</span></div>
+      <div class="det-row"><span class="k">Última publicación</span><span class="v">${fecha(last)}</span></div></div>
       <div class="det-row"><span class="k">Status</span><span class="v">${status}</span></div>
       <div class="det-row"><span class="k">Estado de cobro</span><span class="v">${collection}</span></div>
       <div class="det-row"><span class="k">Pago al creador</span><span class="v">${v3Esc(v3CreatorProgressLabel(c))}</span></div>
@@ -3528,7 +3542,7 @@ init();
       ${v3AttachmentRows(c,i)}`;
   }
   function v3DeliveriesTab(c){return `<div class="detail-finance-hero"><small>Entregables acordados</small><strong style="font-size:18px">${v3Esc(c.entregables||v3DeliveryItems(c).map(r=>`${r.cantidad||1} × ${v3FormatLabel(r.tipo)}`).join(' · ')||'—')}</strong></div>${v3InfoRow('Última publicación',fecha(v3LastPublication(c)))}`;}
-  function v3AgencyHero(c){return `<div class="detail-finance-hero"><small>Monto total campaña</small><strong>${money(c.monto)}</strong><div class="compact-hero-pair"><div><small>Pago al creador</small><b>${money(c.pago)}</b></div><div><small>Comisión Briev · ${fmtPct(c.comPct)}%</small><b>${money(comOf(c))}</b></div></div></div>`;}
+  function v3AgencyHero(c){return `<div class="detail-finance-hero compact-hero-three"><div><small>Monto total</small><b>${money(c.monto)}</b></div><div><small>Pago creador</small><b>${money(c.pago)}</b></div><div><small>Comisión Briev</small><b>${money(comOf(c))}</b><small>${fmtPct(c.comPct)}%</small></div></div>`;}
   function v3BankDetail(c){const r=cres.find(r=>belongs(c,r)),x=brievCreatorExtra(r);return `<details class="cr-fold bank-detail"><summary>Datos bancarios · ${v3Esc(creatorName(c))}</summary>${['holder','bank','account','accountType','currency'].map((k,i)=>v3InfoRow(['Titular','Banco','Número de cuenta','Tipo de cuenta','Moneda'][i],v3Esc(x[k]||'Sin registrar'))).join('')}${x.account?`<button class="ico" onclick="navigator.clipboard.writeText(this.dataset.account).then(()=>toast('Cuenta copiada')).catch(()=>toast('No se pudo copiar'))" data-account="${v3Esc(x.account)}">Copiar cuenta</button>`:''}</details>`;}
   function v3FinanceTriggerLabel(c){
     const m=v3FinanceMeta(c),t=m.cobroDesde;
@@ -4075,6 +4089,32 @@ function brievMoneyTab(btn,tab){const host=btn.closest('#det-body');host.querySe
 </script><style>
 #ov-cre .two{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#ov-cre .field{min-width:0;margin-bottom:12px}#ov-cre .field label{overflow-wrap:anywhere}#ov-cre .field input,#ov-cre .field select{min-width:0;padding:9px;font-size:16px}#ov-cre .cre-save{position:sticky;bottom:0;background:white;padding-top:10px;padding-bottom:4px;z-index:2}#ov-cre .detail-tabs{margin-bottom:15px} .compact-corner{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex-shrink:0}.compact-corner .detail-badges{margin:0;justify-content:flex-end}.compact-menu{position:relative;display:inline-block}.compact-menu summary{list-style:none;cursor:pointer}.compact-menu summary::-webkit-details-marker{display:none}.compact-menu>button{position:absolute;right:0;top:100%;z-index:5;white-space:nowrap}.compact-actions{display:flex;gap:5px;align-items:start}.cr-compact-head{display:flex;align-items:start;justify-content:space-between;gap:8px}.compact-cr .metrics{margin:10px 0;gap:5px}.compact-cr .metrics .m{max-width:100%;overflow-wrap:anywhere;padding:5px 8px}.cr-money,.compact-hero-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:10px;background:#f4f1f8;border-radius:10px}.cr-money small,.compact-hero-pair small{display:block;font-size:10px}.cr-money strong,.compact-hero-pair b{font-size:16px;overflow-wrap:anywhere}.cr-money>div:first-child strong{color:#397c96}.cr-money>div:last-child strong{color:#86507f}.cr-fold{border-top:1px solid var(--line);margin-top:10px;padding-top:7px}.cr-fold>summary{font-size:12px;font-weight:500;cursor:pointer;min-height:34px;padding:7px 0}.cr-fold .act-list{margin:4px 0}.cr-fold .rate-grid{margin-top:5px}.compact-hero-pair{background:transparent;padding:10px 0 0;border-top:1px solid #ffffff30;margin-top:8px}.compact-hero-pair>div:last-child{text-align:right}.compact-progress{height:5px;background:#ded8e9;border-radius:5px;overflow:hidden;margin:8px 0}.compact-progress span{display:block;height:100%;background:#b677b1}.collect .compact-progress span{background:#5f9e6e}.compact-balance{border-top:1px solid var(--line);margin-top:8px;padding-top:7px}.compact-balance small,.compact-balance b{display:block}.compact-conditions{padding:12px;background:#f7f5fa;border-radius:12px;margin:12px 0;font-size:12px}.compact-conditions .detail-info-row{padding:5px 0}.cc-financial-pair{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.cc-financial-pair .fin-value{font-size:clamp(13px,1.5vw,19px);overflow-wrap:anywhere}.cc-financial-pair .fin-label{font-size:9px}.approved-detail-head{flex-wrap:nowrap!important}.approved-detail-head>div:first-child{min-width:0}.approved-detail-head .compact-corner{max-width:48%}.bank-detail{padding:10px;background:#f7f5fa;border-radius:10px}.detail-finance-hero .compact-hero-pair b{color:#fff}.detail-finance-hero .compact-hero-pair small{color:#ded9ec}@media(max-width:520px){.cc-financial-pair{grid-template-columns:1fr 1fr}.cc-financial-pair .fin-block:first-child{grid-column:1/-1}.cc-financial-pair .fin-value{font-size:17px}.compact-cr{padding:14px}.compact-cr .cr-compact-head .name{font-size:16px}.compact-cr .tier{display:table;margin:3px 0 0}.compact-cr .metrics .m{font-size:11px}.compact-cr .rate-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.compact-cr .cr-money{padding:9px}.compact-cr .cr-fold summary{min-height:36px}.compact-corner .detail-badges{flex-wrap:wrap;gap:3px}.compact-corner .detail-badges span{font-size:10px}.approved-detail-actions .ico{min-width:36px;min-height:36px}.compact-conditions .detail-info-value{font-size:11px}}
 </style>
+
+<style id="briev-mobile-dec04">
+.cc-financial-pair{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important;padding-top:0;border:0;margin-top:9px;align-items:stretch}
+.cc-financial-pair .fin-block{grid-column:auto!important;border-radius:9px;padding:8px 6px;background:#e5e0ef;display:flex;flex-direction:column;justify-content:flex-start;min-width:0;text-align:left}
+.cc-financial-pair .fin-block:first-child{background:var(--navy)}.cc-financial-pair .fin-block:first-child .fin-label{color:#e0ddec}.cc-financial-pair .fin-block:first-child .fin-value{color:#c6eafb}.cc-financial-pair .fin-block.briev{background:#eaddec;text-align:right}
+.cc-financial-pair .fin-label{font-size:8.5px;letter-spacing:0;line-height:1.25;min-height:2.5em}.cc-financial-pair .fin-value{font-size:clamp(12px,3.5vw,18px);line-height:1.2;overflow-wrap:anywhere}.cc-financial-pair .fin-note{font-size:9px;margin-top:2px}
+.compact-hero-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px!important;align-items:start}.compact-hero-three>div{min-width:0}.compact-hero-three small{display:block;font-size:9px;line-height:1.3;letter-spacing:0}.compact-hero-three>div>small:first-child{min-height:2.6em}.compact-hero-three b{display:block;font-size:clamp(13px,3.6vw,20px);font-variant-numeric:tabular-nums;color:#fff;overflow-wrap:anywhere}.compact-hero-three>div:first-child b{color:#c6eafb}.compact-hero-three>div:last-child{text-align:right}.compact-hero-three>div:last-child b{color:#dfa9d9}
+.compact-summary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;background:#f5f3f9;padding:10px;border-radius:10px;margin:8px 0}.compact-summary-grid .det-row{display:flex;flex-direction:column;gap:3px;padding:5px;border:0;min-width:0}.compact-summary-grid .det-row .v{max-width:100%;text-align:left;font-size:13px}.compact-summary-grid .det-row .k{font-size:11px}.compact-docs{padding:10px 0;border-bottom:1px solid var(--line)}.compact-docs summary,.summary-documents>summary{cursor:pointer;font-weight:600;color:var(--navy);font-size:13px;padding:8px 0}.compact-doc-list{padding:8px 0;overflow-wrap:anywhere;line-height:1.8}.doc-fold-count{font-weight:400;color:var(--muted);font-size:11px}
+.existing-picker{margin-top:4px;max-width:100%;font-size:12px!important;min-height:38px!important;color:var(--muted);background:#f4f2f8!important}.campaign-amount-editor{padding:12px;background:#f5f3f9;border:1px solid var(--line);border-radius:12px;margin-bottom:12px}.campaign-amount-editor .calc{margin:6px 0}.campaign-amount-editor .calc-pay{margin-bottom:0}
+.month-focus-wrap{margin:10px 0;padding:10px;background:#f5f3f9;border-radius:10px}.month-focus-wrap label{font-size:11px;color:var(--muted);margin-right:8px}.month-focus-wrap select{max-width:100%;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:7px;padding:6px;background:white;color:var(--navy)}#month-focus-values{display:grid;grid-template-columns:repeat(auto-fit,minmax(85px,1fr));gap:6px;margin-top:9px}#month-focus-values small{display:block;color:var(--muted);font-size:10px}#month-focus-values b{font-size:15px;color:var(--navy);overflow-wrap:anywhere}
+#kpis .commission-eye{display:grid!important;visibility:visible!important;pointer-events:auto!important;z-index:6}.dash-pay-kpi .commission-eye{margin:0!important}
+@media(max-width:800px){#ov-camp .modal{padding:16px;max-height:90dvh;overflow-x:hidden}#ov-camp .two{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#ov-camp .two>.field:only-child{grid-column:1/-1}#ov-camp .field{min-width:0;margin-bottom:10px}#ov-camp .field label{font-size:10px;line-height:1.3;overflow-wrap:anywhere}#ov-camp .field input,#ov-camp .field select,#ov-camp .field textarea{box-sizing:border-box;min-width:0;width:100%;max-width:100%;font-size:16px;padding:8px;min-height:44px}#ov-camp input[type=date]{appearance:none;-webkit-appearance:none;text-align:left}#ov-camp .form-hint{font-size:10px;margin:3px 0 7px}#ov-camp .campaign-edit-tabs{top:0;margin-bottom:12px}#ov-camp .campaign-editor-actions{bottom:-16px;padding-bottom:5px}#ov-camp .tracking-finance-editor,#ov-camp .delivery-editor{padding:10px}#ov-camp .installment-row,#ov-camp .creator-payment-installment-row{min-width:0}#det-body .det-row{padding:8px 0;font-size:12px;gap:8px}#det-body .compact-summary-grid .det-row{padding:4px}#det-body .compact-hero-three{padding:12px!important}.cc-financial-pair .fin-label{font-size:9px}.cc-financial-pair .fin-value{font-size:clamp(12px,3.6vw,17px)}.ccard{padding:14px}.cc-det{margin:9px 0;padding:9px 0}.month-focus-wrap select{font-size:16px}.kpis:not(.creator-kpis) .kpi.hero{grid-row:auto}.kpis:not(.creator-kpis) .kpi{grid-row:auto!important;order:0!important}.kpis:not(.creator-kpis) .kpi.hero{grid-column:1/-1!important}}
+</style>
+<script id="briev-campaign-suggestions">
+(()=>{const brand=g('c-marca'),name=g('c-nombre'),bp=g('briev-brand-picker'),np=g('briev-campaign-picker');if(!brand||!name||!bp||!np)return;
+const key=v=>String(v||'').trim().normalize('NFC').replace(/\s+/g,' ').toLocaleLowerCase('es');
+const unique=arr=>[...new Map(arr.filter(v=>String(v||'').trim()).map(v=>[key(v),String(v).trim()])).values()].sort((a,b)=>a.localeCompare(b,'es'));
+function fill(select,list,placeholder,datalist){select.replaceChildren(new Option(placeholder,''),...list.map(v=>new Option(v,v)));select.disabled=!list.length;datalist.replaceChildren(...list.map(v=>{const o=document.createElement('option');o.value=v;return o;}));}
+function names(){fill(np,unique(camps.filter(c=>key(c.marca)===key(brand.value)).map(c=>c.nombre)),'Campañas guardadas',g('briev-campaign-options'));}
+function refresh(){fill(bp,unique(camps.map(c=>c.marca)),'Marcas guardadas',g('briev-brand-options'));names();const fold=g('campaign-documents-fold');if(fold)fold.open=false;}
+brand.addEventListener('input',names);brand.addEventListener('change',names);bp.addEventListener('change',()=>{if(bp.value){brand.value=bp.value;brand.dispatchEvent(new Event('input',{bubbles:true}));bp.value='';}});np.addEventListener('change',()=>{if(np.value){name.value=np.value;name.dispatchEvent(new Event('input',{bubbles:true}));np.value='';}});
+const original=window.openCamp;window.openCamp=function(...args){const result=original.apply(this,args);if(g('ov-camp').classList.contains('on'))refresh();return result;};
+const docs=g('doc-rows'),counter=g('campaign-doc-count');if(docs&&counter){const update=()=>{const n=docs.querySelectorAll('.doc-row').length;counter.textContent=n?'· '+n:'';};new MutationObserver(update).observe(docs,{childList:true,subtree:true});update();}
+})();
+</script>
+
 </body>
 </html>
 Jul
